@@ -1057,6 +1057,17 @@ body.dy-noselect{user-select:none;-webkit-user-select:none}
 .btn-sm{font-weight:400;letter-spacing:.02em}
 .dl-pl{border:0;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.07),0 4px 14px rgba(16,24,40,.05);border-radius:99px;font-weight:300;letter-spacing:.02em;cursor:pointer;font-family:inherit;color:var(--text)}
 .bq-sel{-webkit-appearance:none;appearance:none}
+/* ===== Mismo formato en todas las secciones (referencia: Log diario) ===== */
+.panel:not(#panel-jardin){max-width:960px;margin-left:auto;margin-right:auto}
+.pz{max-width:none}
+#panel-log .dl{max-width:none}
+.cat-card,.settings-section{background:#fff;border:0;border-radius:22px;box-shadow:var(--uni-soft)}
+.cat-card:hover{box-shadow:var(--uni-soft);border:0}
+.cat-name{font-weight:400}
+.settings-title{font-size:.78rem;font-weight:300;letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px}
+.settings-row label{font-weight:300}
+.settings-row span{font-weight:400!important}
+.panel .btn-sm{border-radius:99px;padding:8px 16px}
 /* ===== Jardín 9 zonas · pantalla completa · menú contraíble ===== */
 .sidebar{transition:transform .25s ease,width .2s ease}
 .app-shell{transition:margin-left .2s ease}
@@ -1174,6 +1185,31 @@ body.jardin-full .content-area{padding:0}
 .gz-zr:empty{display:none}
 .jam-flag{border:none;background:#F1F5E4;border-radius:14px;padding:12px 16px}
 .icon-opt{border:none}.icon-opt.on{box-shadow:inset 0 0 0 0 transparent;background:#E9EEDD}
+/* Ventanas de tarea · mismo formato que el Log diario */
+:root{--mdl-soft:0 1px 3px rgba(16,24,40,.07),0 4px 14px rgba(16,24,40,.05);--mdl-gr:#34C759}
+.modal-box{box-shadow:0 24px 70px rgba(20,24,16,.18)}
+.modal-title{font-size:2.1rem;letter-spacing:-.04em;line-height:1}
+.modal-close{background:#fff;box-shadow:var(--mdl-soft);color:#6b7280}
+.modal-close:hover{background:#fff;color:#1C2018}
+.modal-label{font-size:.7rem;font-weight:300;letter-spacing:.16em;color:#6b7280;margin-bottom:8px}
+.modal-input,.modal-select{border-radius:99px;padding:12px 18px;font-weight:300}
+.modal-textarea{border-radius:20px;padding:13px 18px;font-weight:300}
+.modal-select{padding-right:40px}
+.eis-chip,.eis-row .eis-chip,.gz-zb{background:#fff;box-shadow:var(--mdl-soft);color:var(--text);font-weight:300;letter-spacing:.02em}
+.eis-chip:hover,.gz-zb:hover{background:#fff}
+.eis-chip.active-i,.eis-chip.active-u,.eis-chip.active-no,.gz-zb.on,#meta-mode-row .eis-chip.on-i{background:#fff;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--mdl-gr),var(--mdl-soft)}
+.cat-add-row input,.sub-inp-row input{border-radius:99px;font-weight:300}
+.cat-add-row button,.sub-inp-row button{border-radius:99px;background:#fff;box-shadow:var(--mdl-soft);color:var(--text);font-weight:400}
+.jam-flag{background:#fff;box-shadow:var(--mdl-soft);font-weight:300}
+.icon-opt.on{background:#fff;box-shadow:inset 0 0 0 1.5px var(--mdl-gr),var(--mdl-soft)}
+.modal-btn{border-radius:99px;font-weight:400;letter-spacing:.02em}
+/* Botones · olivo suave (tinte, sin relleno fuerte) */
+.add-btn-top,.btn-sm,.panel .btn-sm,.modal-btn.primary,.ai-toggle,.live-badge{background:#E9EEDD;color:#46552C;box-shadow:none;font-weight:500}
+.add-btn-top:hover,.btn-sm:hover,.modal-btn.primary:hover{background:#DFE6CF}
+.btn-sm[style*="ef4444"]{background:#FDECEC!important;color:#C4003C!important}
+.ai-toggle{box-shadow:0 1px 3px rgba(16,24,40,.07),0 6px 18px rgba(16,24,40,.08)}.ai-toggle:hover{background:#DFE6CF}
+.pz-plan,.pz-plan.on,.dy-btn.solid,.pg-add{background:#E9EEDD;color:#46552C;box-shadow:none;border-color:transparent;font-weight:500}
+.live-bar span{background:#6B7A4E}
 </style>
 </head>
 <body>
@@ -4270,10 +4306,10 @@ function renderDone() {
   if (!el) return;
   const list = items.filter(i=>i.done).sort((a,b)=>(b.doneDate||'').localeCompare(a.doneDate||''));
   if (!list.length) {
-    el.innerHTML = `<div class="empty-state"><p>Nada completado aún</p></div>`;
+    el.innerHTML = `<div class="dl-hd"><div class="dl-eb">Archivo</div><div class="dl-h1">Completadas</div></div><div class="empty-state"><p>Nada completado aún</p></div>`;
     return;
   }
-  el.innerHTML = `<div>${list.map(i=>taskCard(i,true)).join('')}</div>`;
+  el.innerHTML = `<div class="dl-hd"><div class="dl-eb">${list.length} hecha${_s(list.length)}</div><div class="dl-h1">Completadas</div></div><div>${list.map(i=>taskCard(i,true)).join('')}</div>`;
 }
 
 function taskCard(item, showDone=false) {
@@ -4551,8 +4587,7 @@ function renderCatsPanel() {
   const el = document.getElementById('panel-cats');
   if (!el) return;
   el.innerHTML = `
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <div style="font-size:1rem;font-weight:900">Categorías</div>
+    <div class="dl-hd" style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div><div class="dl-eb">${cats.length} categorías</div><div class="dl-h1">Categorías</div></div>
       <button class="btn-sm" onclick="openCatModal()">+ Nueva</button>
     </div>
     <div class="cat-grid">
@@ -4637,6 +4672,7 @@ function renderSettings() {
   if (!el) return;
   const providerName = {groq:'Groq (gratis)',openai:'ChatGPT/OpenAI',gemini:'Google Gemini','':'No configurado'}[_aiProvider]||_aiProvider;
   el.innerHTML = `
+    <div class="dl-hd"><div class="dl-eb">Tu espacio</div><div class="dl-h1">Ajustes</div></div>
     <div class="settings-section">
       <div class="settings-title">Completadas</div>
       <button class="btn-sm" onclick="switchTab('done')">Ver completadas</button>
