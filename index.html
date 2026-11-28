@@ -1140,6 +1140,40 @@ body.jardin-full .content-area{padding:0}
 .gz-mvz{margin:2px 0 8px}
 .gz-empty{font-size:.8rem;font-weight:600;color:#5b6270}
 @media(max-width:768px){#gz-ui.side-open .gz-det{display:none}.gz-side{left:12px;right:12px;width:auto;max-width:none;top:auto;bottom:84px;max-height:58%}}
+/* ===== Ventanas de tarea · minimalista (Pulso) ===== */
+.modal-overlay{background:rgba(20,24,16,.34)}
+.modal-box{border-radius:28px;max-width:500px;box-shadow:0 24px 70px rgba(20,24,16,.2)}
+.modal-header{padding:26px 28px 0}
+.modal-title{font-size:1.55rem;font-weight:900;letter-spacing:-.035em;color:#1C2018}
+.modal-close{width:34px;height:34px;padding:0;border-radius:50%;background:#F1F2EE;color:#4b5563;font-size:1.1rem}
+.modal-close:hover{background:#E6E8E1}
+.modal-body{padding:20px 28px 28px;gap:18px}
+.modal-label{font-size:.64rem;font-weight:800;letter-spacing:.1em;color:#8a909b;margin-bottom:7px}
+.modal-input,.modal-select,.modal-textarea{border:none;background:#F3F4F1;border-radius:14px;padding:13px 16px;font-size:.9rem;font-weight:500;transition:background .15s}
+.modal-input:focus,.modal-select:focus,.modal-textarea:focus{background:#ECEEE8;box-shadow:none}
+.modal-input::placeholder,.modal-textarea::placeholder{color:#a3a8b0}
+.modal-select{-webkit-appearance:none;appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center}
+.modal-textarea{min-height:76px;line-height:1.45}
+.modal-row{gap:12px}
+.eis-row{gap:8px}
+.eis-chip,.eis-row .eis-chip{border:none;background:#F3F4F1;color:#4b5563;border-radius:99px;padding:10px 12px;font-size:.78rem;font-weight:700}
+.eis-chip:hover{background:#E9EBE4}
+.eis-chip.active-i{background:#6B7A4E;color:#fff}
+.eis-chip.active-u{background:#1C2018;color:#fff}
+.eis-chip.active-no{background:#DADDD3;color:#374151}
+#meta-mode-row .eis-chip.on-i{background:#1C2018;color:#fff}
+.cat-add-link{font-size:.72rem;margin-top:8px}
+.cat-add-row input,.sub-inp-row input{border:none;background:#F3F4F1;border-radius:12px;padding:10px 14px;height:auto;font-size:.85rem}
+.cat-add-row input:focus,.sub-inp-row input:focus{background:#ECEEE8}
+.cat-add-row button,.sub-inp-row button{border:none;border-radius:12px;background:#E9EEDD;color:#4a5a30;font-weight:800;padding:0 16px}
+.modal-btn{border-radius:16px;padding:15px;font-size:.95rem;font-weight:800;letter-spacing:-.01em}
+.modal-btn.primary{background:#6B7A4E}.modal-btn.primary:hover{background:#5d6b42}
+.modal-btn.danger,.modal-btn.del{border:none}
+.comp-fields{display:flex;flex-direction:column;gap:14px}
+.modal-input,.modal-select,.modal-textarea,.sub-inp-row input,.cat-add-row input{font-family:inherit}
+.gz-zr:empty{display:none}
+.jam-flag{border:none;background:#F1F5E4;border-radius:14px;padding:12px 16px}
+.icon-opt{border:none}.icon-opt.on{box-shadow:inset 0 0 0 0 transparent;background:#E9EEDD}
 </style>
 </head>
 <body>
@@ -1262,7 +1296,7 @@ body.jardin-full .content-area{padding:0}
         </div>
         <div>
           <label class="modal-label">Tipo de tarea</label>
-          <select class="modal-select" id="add-tipo">
+          <select class="modal-select" id="add-tipo" onchange="_compToggle('add')">
             <option value="todo">To Do</option>
             <option value="compromisos">Compromisos</option>
             <option value="proyectos">Proyectos</option>
@@ -1271,6 +1305,10 @@ body.jardin-full .content-area{padding:0}
         </div>
       </div>
       <div class="gz-zr" id="add-zone-row"></div>
+      <div class="comp-fields" id="add-comp-row" style="display:none">
+        <div><label class="modal-label">Con quién</label><input class="modal-input" id="add-con" placeholder="Nombre…" list="deleg-names" autocomplete="off"/></div>
+        <div><label class="modal-label">En qué quedó</label><textarea class="modal-textarea" id="add-result" rows="2" placeholder="Acuerdos, resultado…"></textarea></div>
+      </div>
       <div class="modal-row">
         <div>
           <label class="modal-label">Prioridad</label>
@@ -1369,7 +1407,7 @@ body.jardin-full .content-area{padding:0}
         </div>
         <div>
           <label class="modal-label">Tipo de tarea</label>
-          <select class="modal-select" id="edit-tipo">
+          <select class="modal-select" id="edit-tipo" onchange="_compToggle('edit')">
             <option value="todo">To Do</option>
             <option value="compromisos">Compromisos</option>
             <option value="proyectos">Proyectos</option>
@@ -1378,6 +1416,10 @@ body.jardin-full .content-area{padding:0}
         </div>
       </div>
       <div class="gz-zr" id="edit-zone-row"></div>
+      <div class="comp-fields" id="edit-comp-row" style="display:none">
+        <div><label class="modal-label">Con quién</label><input class="modal-input" id="edit-con" placeholder="Nombre…" list="deleg-names" autocomplete="off"/></div>
+        <div><label class="modal-label">En qué quedó</label><textarea class="modal-textarea" id="edit-result" rows="2" placeholder="Acuerdos, resultado…"></textarea></div>
+      </div>
       <div class="modal-row">
         <div>
           <label class="modal-label">Prioridad</label>
@@ -3045,6 +3087,8 @@ function _gzRender(p){
 }
 function _gzPickZ(p, id){ _gzSel[p] = _gzSel[p]===id ? null : id; _gzMan[p] = true; _gzRender(p); }
 function _gzSuggest(p){ if (_gzMan[p]) return; const z = _gzKw(document.getElementById(p+'-text').value); if (z !== _gzSel[p]) { _gzSel[p] = z; _gzRender(p); } }
+function _compToggle(p){ const t = document.getElementById(p+'-tipo'), row = document.getElementById(p+'-comp-row'); if (row) row.style.display = (t && t.value==='compromisos') ? 'flex' : 'none'; }
+function _compVal(p,k){ const t = document.getElementById(p+'-tipo'); return (t && t.value==='compromisos') ? document.getElementById(p+'-'+k).value.trim() : ''; }
 function _gzRead(p, catId){ return catZone(catId)===null ? (_gzSel[p] || undefined) : undefined; }
 
 // ---- momentos de un toque (Log diario)
@@ -3590,7 +3634,7 @@ function _arBodyHtml(S){
       : '<div class="ar-empty">No tienes tareas para hoy todavía.</div>';
   } else if (S===4) {
     const nLate = _ar.lateIds.length, tg = i => i.time ? i.time : (_arToday(i) ? 'hoy' : (i.date ? fmtDate(i.date) : 'sin fecha'));
-    b = `<div class="ar-g2">${_arComps().map(i=>_arT({ on:_arToday(i), click:`arComp(${i.id})`, html:`<span>${h(i.text)}</span><small>${h(tg(i))}</small>` })).join('')}
+    b = `<div class="ar-g2">${_arComps().map(i=>_arT({ on:_arToday(i), click:`arComp(${i.id})`, html:`<span>${h(i.text)}</span><small>${h(tg(i))}${i.con?' · '+h(i.con):''}</small>` })).join('')}
       ${_arT({ on:nLate>0, click:"arMd('pen')", html:`<small>Pendientes de ayer</small><span class="v">${nLate}</span>` })}</div>`;
   } else if (S===5) { const p = _arPrio();
     b = `<div class="ar-g2">${_arCands().map((c,k)=>{ const i = p.findIndex(x=>_arSame(x,c));
@@ -4021,7 +4065,7 @@ let _bandejaTab = (()=>{ try { return localStorage.getItem('mf_bq_tab') || 'todo
 const BQ_TABS = [['todo','','To Do'],['compromisos','','Compromisos'],['proyectos','','Proyectos'],['extra','','Extra']];
 function _bqMatch(i, k) { return k==='todo' ? (!i.cat_key || i.cat_key==='todo' || i.cat_key==='semana' || !BQ_TABS.some(t=>t[0]===i.cat_key)) : i.cat_key===k; }
 function setBandejaTab(k) { _bandejaTab = k; try { localStorage.setItem('mf_bq_tab', k); } catch(e) {} renderBandeja(); }
-function openAddModalInList(k) { openAddModal(); setTimeout(()=>{ const s = document.getElementById('add-tipo'); if (s) s.value = k; }, 50); }
+function openAddModalInList(k) { openAddModal(); setTimeout(()=>{ const s = document.getElementById('add-tipo'); if (s) { s.value = k; _compToggle('add'); } }, 50); }
 // Filtros de Bandeja (se recuerdan en este dispositivo)
 let _bqF = (()=>{ try { return Object.assign({q:'',cat:'',imp:false,urg:false,nodate:false,late:false}, JSON.parse(localStorage.getItem('mf_bq_f')||'{}')); } catch(e) { return {q:'',cat:'',imp:false,urg:false,nodate:false,late:false}; } })();
 _bqF.q = '';
@@ -4245,6 +4289,7 @@ function taskCard(item, showDone=false) {
     <div class="priority-dot p${item.priority||3}"></div>
     <div style="flex:1;min-width:0" onclick="taskClick(event,${item.id})">
       <div class="task-text">${h(item.text)}</div>
+      ${(item.con||item.result)?`<div class="task-note">${item.con?'con '+h(item.con):''}${item.con&&item.result?' · ':''}${item.result?h(item.result):''}</div>`:''}
       ${item.note?`<div class="task-note">${h(item.note)}</div>`:''}
       ${eisBadge}
       ${(item.subtasks&&item.subtasks.length)?`<div class="sub-list" onclick="event.stopPropagation()">
@@ -4661,7 +4706,7 @@ function openAddModal() {
   document.getElementById('add-date').value = '';
   document.getElementById('add-time').value = '';
   document.getElementById('add-deadline').value = '';
-  document.getElementById('add-delegado').value = '';
+  document.getElementById('add-delegado').value = ''; document.getElementById('add-con').value = ''; document.getElementById('add-result').value = ''; _compToggle('add');
   document.getElementById('add-priority').value = '3';
   document.getElementById('add-tipo').value = 'todo';
   document.getElementById('add-recur').value = '';
@@ -4686,7 +4731,7 @@ function addItem() {
     date: document.getElementById('add-date').value,
     time: document.getElementById('add-time').value,
     deadline: document.getElementById('add-deadline').value,
-    delegado: document.getElementById('add-delegado').value.trim(),
+    delegado: document.getElementById('add-delegado').value.trim(), con: _compVal('add','con'), result: _compVal('add','result'),
     recur: document.getElementById('add-recur').value,
     rc: rcRead('add'),
     delegadoTel: _telClean(document.getElementById('add-deleg-tel').value),
@@ -4724,9 +4769,9 @@ function openEditModal(id) {
   document.getElementById('edit-date').value = item.date||'';
   document.getElementById('edit-time').value = item.time||'';
   document.getElementById('edit-deadline').value = item.deadline||'';
-  document.getElementById('edit-delegado').value = item.delegado||'';
+  document.getElementById('edit-delegado').value = item.delegado||''; document.getElementById('edit-con').value = item.con||''; document.getElementById('edit-result').value = item.result||'';
   document.getElementById('edit-priority').value = item.priority||3;
-  document.getElementById('edit-tipo').value = (['todo','compromisos','proyectos','extra'].includes(item.cat_key) ? item.cat_key : 'todo');
+  document.getElementById('edit-tipo').value = (['todo','compromisos','proyectos','extra'].includes(item.cat_key) ? item.cat_key : 'todo'); _compToggle('edit');
   document.getElementById('edit-recur').value = item.recur||'';
   rcFill('edit', item.rc); rcToggle('edit');
   document.getElementById('edit-deleg-tel').value = item.delegadoTel||''; delegInput('edit', true); catAddClose('edit');
@@ -4753,7 +4798,7 @@ function saveEdit() {
   item.date = document.getElementById('edit-date').value;
   item.time = document.getElementById('edit-time').value;
   item.deadline = document.getElementById('edit-deadline').value;
-  item.delegado = document.getElementById('edit-delegado').value.trim();
+  item.delegado = document.getElementById('edit-delegado').value.trim(); item.con = _compVal('edit','con'); item.result = _compVal('edit','result');
   item.recur = document.getElementById('edit-recur').value;
   item.rc = rcRead('edit');
   item.delegadoTel = _telClean(document.getElementById('edit-deleg-tel').value);
