@@ -1203,6 +1203,44 @@ body.jardin-full .content-area{padding:0}
 .jam-flag{background:#fff;box-shadow:var(--mdl-soft);font-weight:300}
 .icon-opt.on{background:#fff;box-shadow:inset 0 0 0 1.5px var(--mdl-gr),var(--mdl-soft)}
 .modal-btn{border-radius:99px;font-weight:400;letter-spacing:.02em}
+.gz-zr{margin:0}
+.gz-zh{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;padding:6px 0;font:inherit;font-size:.7rem;font-weight:300;letter-spacing:.16em;text-transform:uppercase;color:#6b7280;cursor:pointer;text-align:left}
+.gz-zh span{flex:1}.gz-zh i{font-style:normal;letter-spacing:.04em;text-transform:none;color:#9aa08f;margin-left:6px}
+.gz-zh b{font-weight:400;letter-spacing:.02em;text-transform:none;font-size:.78rem;color:var(--text)}
+.gz-zh svg{transition:transform .18s}.gz-zh.open svg{transform:rotate(180deg)}
+.gz-zr .gz-zc{margin-top:10px}
+/* Ventanas de tarea · estilo Línea */
+.modal-input,.modal-select,.modal-textarea,.cat-add-row input,.sub-inp-row input{background:transparent;border-radius:0;box-shadow:inset 0 -1px 0 #D9DCD2;padding:10px 2px}
+.modal-input:focus,.modal-select:focus,.modal-textarea:focus,.cat-add-row input:focus,.sub-inp-row input:focus{background:transparent;box-shadow:inset 0 -1.5px 0 #34C759}
+.modal-select{background-position:right 2px center;padding-right:24px}
+.modal-textarea{padding:10px 2px;border-radius:0}
+.eis-chip,.eis-row .eis-chip,.gz-zb,.sub-inp-row button,.cat-add-row button{background:transparent;box-shadow:none;border-radius:0;padding:8px 2px;color:#6b7280;border-bottom:1.5px solid transparent}
+.eis-chip:hover,.gz-zb:hover{background:transparent}
+.eis-chip.active-i,.eis-chip.active-u,.eis-chip.active-no,.gz-zb.on,#meta-mode-row .eis-chip.on-i{background:transparent;box-shadow:none;color:#1C2018;font-weight:600;border-bottom:1.5px solid #34C759}
+.eis-row{display:flex;flex-wrap:wrap;gap:6px 22px}.eis-row .eis-chip{flex:0 0 auto;width:auto}
+#add-modal .eis-row,#edit-modal .eis-row{display:none}
+.gz-zc{gap:6px 18px}
+.sub-inp-row button{font-weight:400;color:#46552C}
+.dt-combo{display:flex;gap:10px;align-items:center;box-shadow:inset 0 -1px 0 #D9DCD2}
+.dt-combo .modal-input{box-shadow:none!important;flex:1;min-width:0}.dt-combo .modal-input[type=time]{flex:0 0 104px}
+.dt-combo:focus-within{box-shadow:inset 0 -1.5px 0 #34C759}
+.eis-quad .q-top{display:grid;grid-template-columns:104px 1fr 1fr;margin-bottom:6px}
+.eis-quad .q-body{display:grid;grid-template-columns:104px 1fr}
+.eis-quad .q-rows{display:grid;grid-template-rows:1fr 1fr}
+.eis-quad .q-h,.eis-quad .q-r{font-size:.62rem;font-weight:300;letter-spacing:.14em;text-transform:uppercase;color:#9aa08f}
+.eis-quad .q-h{text-align:center}.eis-quad .q-r{display:flex;align-items:center}
+.eis-quad .q-h.on,.eis-quad .q-r.on{color:#1C2018;font-weight:600}
+.q-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.q-grid:before,.q-grid:after{content:'';position:absolute;background:#E4E6DF}
+.q-grid:before{left:50%;top:8px;bottom:8px;width:1px}.q-grid:after{top:50%;left:8px;right:8px;height:1px}
+.q-c{border:0;background:transparent;padding:18px 8px;font:inherit;font-size:.84rem;font-weight:300;color:#6b7280;cursor:pointer;border-radius:14px;position:relative;z-index:1;border-bottom:0}
+.q-c:hover{color:#1C2018}
+.q-c.on{color:#1C2018;font-weight:500;box-shadow:inset 0 0 0 1.5px #34C759}
+.sub-edit{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:.9rem;font-weight:300;color:var(--text);padding:6px 2px;box-shadow:inset 0 -1px 0 transparent}
+.sub-edit:hover{box-shadow:inset 0 -1px 0 #E4E6DF}.sub-edit:focus{outline:none;box-shadow:inset 0 -1.5px 0 #34C759}.sub-edit.done{color:#9aa08f}
+.opt-body{display:none;margin-top:6px}.opt-sec.open .opt-body{display:block}.opt-sec.open .gz-zh svg{transform:rotate(180deg)}
+.opt-sec{box-shadow:none}
+.modal-body .opt-sec .deleg-wa{margin-top:10px}
 /* Botones · olivo suave (tinte, sin relleno fuerte) */
 .add-btn-top,.btn-sm,.panel .btn-sm,.modal-btn.primary,.ai-toggle,.live-badge{background:#E9EEDD;color:#46552C;box-shadow:none;font-weight:500}
 .add-btn-top:hover,.btn-sm:hover,.modal-btn.primary:hover{background:#DFE6CF}
@@ -1326,8 +1364,7 @@ body.jardin-full .content-area{padding:0}
       <div class="modal-row">
         <div>
           <label class="modal-label">Categoría</label>
-          <select class="modal-select" id="add-cat" onchange="_gzRender('add')"></select>
-          <button type="button" class="cat-add-link" onclick="catAddOpen('add')">+ Agregar categoría</button>
+          <select class="modal-select" id="add-cat" onchange="catSel('add')"></select>
           <div class="cat-add-row" id="add-cat-add"><input id="add-cat-new" placeholder="Nombre de la categoría" onkeydown="if(event.key==='Enter'){event.preventDefault();catAddSave('add')}if(event.key==='Escape'){catAddClose('add')}"/><button type="button" onclick="catAddSave('add')">Agregar</button></div>
         </div>
         <div>
@@ -1340,7 +1377,6 @@ body.jardin-full .content-area{padding:0}
           </select>
         </div>
       </div>
-      <div class="gz-zr" id="add-zone-row"></div>
       <div class="comp-fields" id="add-comp-row" style="display:none">
         <div><label class="modal-label">Con quién</label><input class="modal-input" id="add-con" placeholder="Nombre…" list="deleg-names" autocomplete="off"/></div>
         <div><label class="modal-label">En qué quedó</label><textarea class="modal-textarea" id="add-result" rows="2" placeholder="Acuerdos, resultado…"></textarea></div>
@@ -1374,6 +1410,7 @@ body.jardin-full .content-area{padding:0}
       </div>
       <div>
         <label class="modal-label">Clasificación (Eisenhower)</label>
+        <div class="eis-quad" id="add-quad"></div>
         <div class="eis-row">
           <button class="eis-chip" id="add-chip-i"  type="button" onclick="setEis('add','i',true)">Importante</button>
           <button class="eis-chip" id="add-chip-ni" type="button" onclick="setEis('add','i',false)">No importante</button>
@@ -1381,31 +1418,15 @@ body.jardin-full .content-area{padding:0}
           <button class="eis-chip" id="add-chip-nu" type="button" onclick="setEis('add','u',false)">No urgente</button>
         </div>
       </div>
-      <div class="modal-row">
+      <div class="modal-row dt-row">
         <div>
-          <label class="modal-label">Fecha programada</label>
-          <input class="modal-input" type="date" id="add-date"/>
+          <label class="modal-label">Fecha</label>
+          <div class="dt-combo"><input class="modal-input" type="date" id="add-date"/><input class="modal-input" type="time" id="add-time" aria-label="Hora"/></div>
         </div>
         <div>
-          <label class="modal-label">Hora</label>
-          <input class="modal-input" type="time" id="add-time"/>
+          <label class="modal-label">Deadline</label>
+          <input class="modal-input" type="date" id="add-deadline"/>
         </div>
-      </div>
-      <div>
-        <label class="modal-label">Deadline</label>
-        <input class="modal-input" type="date" id="add-deadline"/>
-      </div>
-      <div>
-        <label class="modal-label">Delegado a (opcional)</label>
-        <input class="modal-input" id="add-delegado" placeholder="Nombre o equipo…" list="deleg-names" autocomplete="off" oninput="delegInput('add')"/>
-        <div class="deleg-wa" id="add-deleg-wa">
-          <input class="modal-input" id="add-deleg-tel" type="tel" inputmode="tel" placeholder="WhatsApp (10 dígitos)"/>
-          <button type="button" class="wa-btn" onclick="sendWhats('add')">Enviar por WhatsApp</button>
-        </div>
-      </div>
-      <div>
-        <label class="modal-label">Nota</label>
-        <textarea class="modal-textarea" id="add-note" placeholder="Notas adicionales…"></textarea>
       </div>
       <div>
         <label class="modal-label">Acciones / subtareas</label>
@@ -1415,6 +1436,23 @@ body.jardin-full .content-area{padding:0}
           <button type="button" onclick="addSubtask('add')">+ Agregar</button>
         </div>
       </div>
+      <div class="opt-sec" id="add-opt-deleg">
+        <button type="button" class="gz-zh" onclick="optTog('add-opt-deleg')"><span>Delegado a <i>opcional</i></span><b></b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="opt-body">
+        <input class="modal-input" id="add-delegado" placeholder="Nombre o equipo…" list="deleg-names" autocomplete="off" oninput="delegInput('add');optSync('add')"/>
+        <div class="deleg-wa" id="add-deleg-wa">
+          <input class="modal-input" id="add-deleg-tel" type="tel" inputmode="tel" placeholder="WhatsApp (10 dígitos)"/>
+          <button type="button" class="wa-btn" onclick="sendWhats('add')">Enviar por WhatsApp</button>
+        </div>
+        </div>
+      </div>
+      <div class="opt-sec" id="add-opt-note">
+        <button type="button" class="gz-zh" onclick="optTog('add-opt-note')"><span>Nota <i>opcional</i></span><b></b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="opt-body">
+        <textarea class="modal-textarea" id="add-note" placeholder="Notas adicionales…" oninput="optSync('add')"></textarea>
+        </div>
+      </div>
+      <div class="gz-zr" id="add-zone-row"></div>
       <button class="modal-btn primary" onclick="addItem()">Agregar tarea</button>
     </div>
   </div>
@@ -1437,8 +1475,7 @@ body.jardin-full .content-area{padding:0}
       <div class="modal-row">
         <div>
           <label class="modal-label">Categoría</label>
-          <select class="modal-select" id="edit-cat" onchange="_gzRender('edit')"></select>
-          <button type="button" class="cat-add-link" onclick="catAddOpen('edit')">+ Agregar categoría</button>
+          <select class="modal-select" id="edit-cat" onchange="catSel('edit')"></select>
           <div class="cat-add-row" id="edit-cat-add"><input id="edit-cat-new" placeholder="Nombre de la categoría" onkeydown="if(event.key==='Enter'){event.preventDefault();catAddSave('edit')}if(event.key==='Escape'){catAddClose('edit')}"/><button type="button" onclick="catAddSave('edit')">Agregar</button></div>
         </div>
         <div>
@@ -1451,7 +1488,6 @@ body.jardin-full .content-area{padding:0}
           </select>
         </div>
       </div>
-      <div class="gz-zr" id="edit-zone-row"></div>
       <div class="comp-fields" id="edit-comp-row" style="display:none">
         <div><label class="modal-label">Con quién</label><input class="modal-input" id="edit-con" placeholder="Nombre…" list="deleg-names" autocomplete="off"/></div>
         <div><label class="modal-label">En qué quedó</label><textarea class="modal-textarea" id="edit-result" rows="2" placeholder="Acuerdos, resultado…"></textarea></div>
@@ -1489,6 +1525,7 @@ body.jardin-full .content-area{padding:0}
       </div>
       <div>
         <label class="modal-label">Clasificación (Eisenhower)</label>
+        <div class="eis-quad" id="edit-quad"></div>
         <div class="eis-row">
           <button class="eis-chip" id="edit-chip-i"  type="button" onclick="setEis('edit','i',true)">Importante</button>
           <button class="eis-chip" id="edit-chip-ni" type="button" onclick="setEis('edit','i',false)">No importante</button>
@@ -1496,31 +1533,15 @@ body.jardin-full .content-area{padding:0}
           <button class="eis-chip" id="edit-chip-nu" type="button" onclick="setEis('edit','u',false)">No urgente</button>
         </div>
       </div>
-      <div class="modal-row">
+      <div class="modal-row dt-row">
         <div>
-          <label class="modal-label">Fecha programada</label>
-          <input class="modal-input" type="date" id="edit-date"/>
+          <label class="modal-label">Fecha</label>
+          <div class="dt-combo"><input class="modal-input" type="date" id="edit-date"/><input class="modal-input" type="time" id="edit-time" aria-label="Hora"/></div>
         </div>
         <div>
-          <label class="modal-label">Hora</label>
-          <input class="modal-input" type="time" id="edit-time"/>
+          <label class="modal-label">Deadline</label>
+          <input class="modal-input" type="date" id="edit-deadline"/>
         </div>
-      </div>
-      <div>
-        <label class="modal-label">Deadline</label>
-        <input class="modal-input" type="date" id="edit-deadline"/>
-      </div>
-      <div>
-        <label class="modal-label">Delegado a (opcional)</label>
-        <input class="modal-input" id="edit-delegado" placeholder="Nombre o equipo…" list="deleg-names" autocomplete="off" oninput="delegInput('edit')"/>
-        <div class="deleg-wa" id="edit-deleg-wa">
-          <input class="modal-input" id="edit-deleg-tel" type="tel" inputmode="tel" placeholder="WhatsApp (10 dígitos)"/>
-          <button type="button" class="wa-btn" onclick="sendWhats('edit')">Enviar por WhatsApp</button>
-        </div>
-      </div>
-      <div>
-        <label class="modal-label">Nota</label>
-        <textarea class="modal-textarea" id="edit-note"></textarea>
       </div>
       <div>
         <label class="modal-label">Acciones / subtareas</label>
@@ -1530,6 +1551,23 @@ body.jardin-full .content-area{padding:0}
           <button type="button" onclick="addSubtask('edit')">+ Agregar</button>
         </div>
       </div>
+      <div class="opt-sec" id="edit-opt-deleg">
+        <button type="button" class="gz-zh" onclick="optTog('edit-opt-deleg')"><span>Delegado a <i>opcional</i></span><b></b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="opt-body">
+        <input class="modal-input" id="edit-delegado" placeholder="Nombre o equipo…" list="deleg-names" autocomplete="off" oninput="delegInput('edit');optSync('edit')"/>
+        <div class="deleg-wa" id="edit-deleg-wa">
+          <input class="modal-input" id="edit-deleg-tel" type="tel" inputmode="tel" placeholder="WhatsApp (10 dígitos)"/>
+          <button type="button" class="wa-btn" onclick="sendWhats('edit')">Enviar por WhatsApp</button>
+        </div>
+        </div>
+      </div>
+      <div class="opt-sec" id="edit-opt-note">
+        <button type="button" class="gz-zh" onclick="optTog('edit-opt-note')"><span>Nota <i>opcional</i></span><b></b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="opt-body">
+        <textarea class="modal-textarea" id="edit-note" oninput="optSync('edit')"></textarea>
+        </div>
+      </div>
+      <div class="gz-zr" id="edit-zone-row"></div>
       <div class="modal-actions">
         <button class="modal-btn del" onclick="deleteItem()">Eliminar tarea</button>
         <button class="modal-btn primary" onclick="saveEdit()">Guardar cambios</button>
@@ -3114,13 +3152,15 @@ function _gzSync(){ if (typeof Garden !== 'undefined' && Garden.set) Garden.set(
 
 // ---- zona del jardín en los modales (solo para Personal o sin categoría)
 const _gzSel = { add:null, edit:null }, _gzMan = { add:false, edit:false };
+const _gzOpen = { add:false, edit:false };
 function _gzRender(p){
   const el = document.getElementById(p+'-zone-row'); if (!el) return;
   const v = document.getElementById(p+'-cat').value;
   if (catZone(v ? Number(v) : null) !== null) { el.innerHTML = ''; return; }
-  const s = _gzSel[p];
-  el.innerHTML = `<label class="modal-label">Zona del jardín</label><div class="gz-zc">${GZ_PICK.map(([id,n])=>`<button type="button" class="gz-zb${s===id?' on':''}" onclick="_gzPickZ('${p}','${id}')">${n}</button>`).join('')}</div>`;
+  const s = _gzSel[p], sn = s ? (GZ_PICK.find(x=>x[0]===s)||[])[1] : '', open = _gzOpen[p];
+  el.innerHTML = `<button type="button" class="gz-zh${open?' open':''}" onclick="_gzTog('${p}')"><span>Zona del jardín <i>opcional</i></span><b>${sn?h(sn):''}</b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>${open?`<div class="gz-zc">${GZ_PICK.map(([id,n])=>`<button type="button" class="gz-zb${s===id?' on':''}" onclick="_gzPickZ('${p}','${id}')">${n}</button>`).join('')}</div>`:''}`;
 }
+function _gzTog(p){ _gzOpen[p] = !_gzOpen[p]; _gzRender(p); }
 function _gzPickZ(p, id){ _gzSel[p] = _gzSel[p]===id ? null : id; _gzMan[p] = true; _gzRender(p); }
 function _gzSuggest(p){ if (_gzMan[p]) return; const z = _gzKw(document.getElementById(p+'-text').value); if (z !== _gzSel[p]) { _gzSel[p] = z; _gzRender(p); } }
 function _compToggle(p){ const t = document.getElementById(p+'-tipo'), row = document.getElementById(p+'-comp-row'); if (row) row.style.display = (t && t.value==='compromisos') ? 'flex' : 'none'; }
@@ -4736,7 +4776,7 @@ function closeModal(id) {
 // ADD / EDIT / DELETE
 // ============================================================
 function openAddModal() {
-  populateCatSelect('add-cat'); _gzSel.add = null; _gzMan.add = false; _gzRender('add');
+  populateCatSelect('add-cat'); _gzSel.add = null; _gzMan.add = false; _gzOpen.add = false; _gzRender('add');
   document.getElementById('add-text').value = '';
   document.getElementById('add-note').value = '';
   document.getElementById('add-date').value = '';
@@ -4750,7 +4790,7 @@ function openAddModal() {
   document.getElementById('add-deleg-tel').value = ''; delegInput('add', true); catAddClose('add');
   ['add-chip-i','add-chip-ni','add-chip-u','add-chip-nu'].forEach(id=>{ document.getElementById(id).className='eis-chip'; });
   window._addSubs = [];
-  renderSubList('add');
+  renderSubList('add'); eisQuad('add'); optSync('add', true);
   openModal('add-modal');
   setTimeout(()=>document.getElementById('add-text').focus(),100);
 }
@@ -4798,7 +4838,7 @@ function catKeyFromId(id) {
 function openEditModal(id) {
   const item = items.find(i=>i.id===id);
   if (!item) return;
-  populateCatSelect('edit-cat', item.cat); _gzSel.edit = item.zone || null; _gzMan.edit = !!item.zone; _gzRender('edit');
+  populateCatSelect('edit-cat', item.cat); _gzSel.edit = item.zone || null; _gzMan.edit = !!item.zone; _gzOpen.edit = false; _gzRender('edit');
   document.getElementById('edit-id').value = id;
   document.getElementById('edit-text').value = item.text||'';
   document.getElementById('edit-note').value = item.note||'';
@@ -4819,6 +4859,7 @@ function openEditModal(id) {
   if (item.urgent===true)  document.getElementById('edit-chip-u').classList.add('active-u');
   else if (item.urgent===false) document.getElementById('edit-chip-nu').classList.add('active-no');
   document.getElementById('edit-focus').checked = !!(item.focus);
+  eisQuad('edit'); optSync('edit', true);
   openModal('edit-modal');
 }
 
@@ -4871,6 +4912,34 @@ function setEis(prefix, axis, val) {
   noEl.classList.remove('active-no');
   if (val) yesEl.classList.add(activeClass);
   else     noEl.classList.add('active-no');
+  eisQuad(prefix);
+}
+function _eisState(p){
+  const g = id => document.getElementById(p+'-chip-'+id);
+  return { i: g('i').classList.contains('active-i') ? true : g('ni').classList.contains('active-no') ? false : null,
+           u: g('u').classList.contains('active-u') ? true : g('nu').classList.contains('active-no') ? false : null };
+}
+function eisQuad(p){
+  const el = document.getElementById(p+'-quad'); if (!el) return;
+  const st = _eisState(p);
+  const cell = (i,u,t,pos) => `<button type="button" class="q-c ${pos}${st.i===i&&st.u===u?' on':''}" onclick="eisPick('${p}',${i},${u})">${t}</button>`;
+  el.innerHTML = `<div class="q-top"><span></span><b class="q-h${st.u===true?' on':''}">Urgente</b><b class="q-h${st.u===false?' on':''}">No urgente</b></div>
+    <div class="q-body"><div class="q-rows"><b class="q-r${st.i===true?' on':''}">Importante</b><b class="q-r${st.i===false?' on':''}">No importante</b></div>
+    <div class="q-grid">${cell(true,true,'Hazlo ya','tl')}${cell(true,false,'Agéndalo','tr')}${cell(false,true,'Delégalo','bl')}${cell(false,false,'Suéltalo','br')}</div></div>`;
+}
+function eisPick(p, i, u){
+  const st = _eisState(p);
+  if (st.i===i && st.u===u) { ['i','ni','u','nu'].forEach(k=>{ document.getElementById(p+'-chip-'+k).className = 'eis-chip'; }); eisQuad(p); return; }
+  setEis(p,'i',i); setEis(p,'u',u);
+}
+function optTog(id){ document.getElementById(id).classList.toggle('open'); }
+function optSync(p, open){
+  const d = document.getElementById(p+'-delegado'), n = document.getElementById(p+'-note'), t = document.getElementById(p+'-deleg-tel');
+  const sd = document.getElementById(p+'-opt-deleg'), sn = document.getElementById(p+'-opt-note'); if (!sd || !sn) return;
+  const nv = n.value.trim().replace(/\s+/g,' ');
+  sd.querySelector('b').textContent = d.value.trim();
+  sn.querySelector('b').textContent = nv.length>24 ? nv.slice(0,24)+'…' : nv;
+  if (open) { sd.classList.toggle('open', !!(d.value.trim() || (t && t.value.trim()))); sn.classList.toggle('open', !!nv); }
 }
 
 // ---- Subtasks ----
@@ -4884,9 +4953,14 @@ function renderSubList(prefix) {
   el.innerHTML = subs.map((s,i)=>`
     <div class="sub-row">
       <div class="sub-check${s.done?' done':''}" onclick="toggleModalSub('${prefix}',${i})">${s.done?'✓':''}</div>
-      <span class="sub-text${s.done?' done':''}">${h(s.text)}</span>
+      <input class="sub-edit${s.done?' done':''}" value="${h(s.text)}" aria-label="Editar acción" oninput="editSub('${prefix}',${i},this.value)" onblur="editSubEnd('${prefix}',${i})" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}"/>
       <button class="sub-remove" onclick="removeSubtask('${prefix}',${i})">✕</button>
     </div>`).join('');
+}
+function editSub(prefix, idx, v) { const arr = prefix==='add' ? window._addSubs : window._editSubs; if (arr[idx]) arr[idx].text = v; }
+function editSubEnd(prefix, idx) {
+  const arr = prefix==='add' ? window._addSubs : window._editSubs;
+  if (arr[idx]) { arr[idx].text = arr[idx].text.trim(); if (!arr[idx].text) { arr.splice(idx,1); renderSubList(prefix); } }
 }
 
 function addSubtask(prefix) {
@@ -5165,7 +5239,15 @@ function quickCapture() {
 function populateCatSelect(selId, selected) {
   const sel = document.getElementById(selId);
   if (!sel) return;
-  sel.innerHTML = `<option value=""${selected==null||!cats.some(c=>c.id===selected)?' selected':''}>Sin categoría</option>` + cats.map(c=>`<option value="${c.id}"${c.id===selected?' selected':''}>${h(c.name)}</option>`).join('');
+  sel.innerHTML = `<option value=""${selected==null||!cats.some(c=>c.id===selected)?' selected':''}>Sin categoría</option>` + cats.map(c=>`<option value="${c.id}"${c.id===selected?' selected':''}>${h(c.name)}</option>`).join('')
+    + (/^(add|edit)-cat$/.test(selId) ? '<option value="__new">+ Nueva categoría…</option>' : '');
+  sel.dataset.prev = sel.value;
+}
+function catSel(p) {
+  const s = document.getElementById(p+'-cat');
+  if (s.value === '__new') { s.value = s.dataset.prev || ''; catAddOpen(p); }
+  else s.dataset.prev = s.value;
+  _gzRender(p);
 }
 
 // ============================================================
