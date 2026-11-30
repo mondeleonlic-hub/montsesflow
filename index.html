@@ -1359,7 +1359,7 @@ body.jardin-full .content-area{padding:0}
 <div class="modal-overlay" id="add-modal">
   <div class="modal-box">
     <div class="modal-header">
-      <div class="modal-title">Nueva tarea</div>
+      <div class="modal-title">New task</div>
       <button class="modal-close" onclick="closeModal('add-modal')"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="modal-body">
@@ -4054,7 +4054,7 @@ function renderLogDiario() {
     </div>
     <div class="dl-tools">
       <button type="button" class="dl-pl${_dayPickOpen?' on':''}" onclick="toggleDayPick()">${_dayPickOpen?'Cerrar bandeja':'Traer de la bandeja'}</button>
-      <button type="button" class="dl-pl" onclick="openAddModalWithDate('${D}')">+ Nueva tarea</button>
+      <button type="button" class="dl-pl" onclick="openAddModalWithDate('${D}')">+ New task</button>
       ${_clip.length?`<button type="button" class="dl-pl" onclick="pasteTo('${D}')">Pegar ${_clip.length} aquí</button>`:''}
     </div>
     ${_dayPickOpen ? `<div class="dy-pick">
@@ -4336,7 +4336,7 @@ function renderPanel(cat_key) {
   const list = items.filter(i=>i.cat_key===cat_key && !i.done && !i.archived);
   list.sort((a,b)=>a.priority-b.priority);
   if (!list.length) {
-    el.innerHTML = `<div class="empty-state"><p>Sin tareas pendientes</p><p style="margin-top:8px"><button class="btn-sm" onclick="openAddModal()">+ Nueva tarea</button></p></div>`;
+    el.innerHTML = `<div class="empty-state"><p>Sin tareas pendientes</p><p style="margin-top:8px"><button class="btn-sm" onclick="openAddModal()">+ New task</button></p></div>`;
     return;
   }
   el.innerHTML = `
