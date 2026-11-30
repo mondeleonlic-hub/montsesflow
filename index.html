@@ -1241,6 +1241,12 @@ body.jardin-full .content-area{padding:0}
 .opt-body{display:none;margin-top:6px}.opt-sec.open .opt-body{display:block}.opt-sec.open .gz-zh svg{transform:rotate(180deg)}
 .opt-sec{box-shadow:none}
 .modal-body .opt-sec .deleg-wa{margin-top:10px}
+#cat-color-swatches{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.cc-lbl{font-size:.6rem;font-weight:300;letter-spacing:.16em;text-transform:uppercase;color:#9aa08f;margin-bottom:7px}
+.cc-row{display:flex;flex-wrap:wrap;gap:9px}
+.cc-dot{width:26px;height:26px;border-radius:50%;border:0;padding:0;cursor:pointer;transition:box-shadow .15s,transform .15s}
+.cc-dot:hover{transform:scale(1.08)}
+.cc-dot.on{box-shadow:0 0 0 2.5px #fff,0 0 0 4px #1C2018}
 /* Botones · olivo suave (tinte, sin relleno fuerte) */
 .add-btn-top,.btn-sm,.panel .btn-sm,.modal-btn.primary,.ai-toggle,.live-badge{background:#E9EEDD;color:#46552C;box-shadow:none;font-weight:500}
 .add-btn-top:hover,.btn-sm:hover,.modal-btn.primary:hover{background:#DFE6CF}
@@ -1644,7 +1650,7 @@ body.jardin-full .content-area{padding:0}
       </div>
       <div>
         <label class="modal-label">Color</label>
-        <div id="cat-color-swatches" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"></div>
+        <div id="cat-color-swatches"></div>
       </div>
       <button class="modal-btn primary" onclick="saveCat()">Guardar categoría</button>
       <button class="modal-btn danger" id="cat-delete-btn" onclick="deleteCat()" style="display:none">Eliminar categoría</button>
@@ -4644,7 +4650,18 @@ function renderCatsPanel() {
 }
 
 const CAT_EMOJIS = PICK_ICONS;
-const CAT_COLORS = ['#6b7a4e','#4a7a8a','#8a5a4a','#7a4a8a','#4a6a8a','#8a7a4a','#5a8a6a','#8a4a6a'];
+const CAT_COLOR_SETS = [
+  ['Clásicos', ['#6b7a4e','#4a7a8a','#8a5a4a','#7a4a8a','#4a6a8a','#8a7a4a','#5a8a6a','#8a4a6a']],
+  ['Jardín', ['#7F9160','#8E9F6A','#A8B58A','#5F8F7A','#4F7F8F','#7C6A9E','#B08BB8','#D18FA0','#C9805A','#D9A441','#8A6A52','#9A9A8A']],
+  ['Pulso', ['#FF4F8B','#F472B6','#FB923C','#FACC15','#A3E635','#34C759','#14B8A6','#5AC8FA','#3B82F6','#6366F1','#A78BFA','#1C2018']],
+  ['Suaves', ['#BFD8A5','#CFE3A0','#A8DCD0','#9FC5E8','#BBD0F0','#D9C6F0','#E8B5E0','#F4B6C2','#F2C4A8','#F6D6A8','#E6D3A3','#C8C8C0']]
+];
+const CAT_COLORS = CAT_COLOR_SETS.flatMap(x=>x[1]);
+function _catSwatches(){
+  document.getElementById('cat-color-swatches').innerHTML = CAT_COLOR_SETS.map(([t,cs])=>
+    `<div class="cc-set"><div class="cc-lbl">${t}</div><div class="cc-row">${cs.map(col=>`<button type="button" class="cc-dot${col.toLowerCase()===String(_selCatColor).toLowerCase()?' on':''}" data-c="${col}" style="background:${col}" onclick="selectCatColor('${col}')" aria-label="${col}"></button>`).join('')}</div></div>`
+  ).join('');
+}
 let _editCatId = null, _selCatColor = '#6b7a4e', _selCatEmoji = 'tag';
 
 function openCatModal(id) {
@@ -4662,9 +4679,7 @@ function openCatModal(id) {
     `<button type="button" onclick="selectCatEmoji('${e}')" class="cat-emoji-opt icon-opt${e===_selCatEmoji?' on':''}" data-e="${e}" aria-label="${e}">${ico(e,20)}</button>`
   ).join('');
   // Color swatches
-  document.getElementById('cat-color-swatches').innerHTML = CAT_COLORS.map(col=>
-    `<div onclick="selectCatColor('${col}')" style="width:28px;height:28px;border-radius:50%;background:${col};cursor:pointer;box-shadow:${col===_selCatColor?'0 0 0 3px var(--text)':'none'};transition:box-shadow .15s"></div>`
-  ).join('');
+  _catSwatches();
   openModal('cat-modal');
 }
 
@@ -4678,9 +4693,7 @@ function selectCatEmoji(e) {
 function selectCatColor(col) {
   _selCatColor = col;
   const pv = document.getElementById('cat-emoji-preview'); if (pv) pv.style.color = col;
-  document.getElementById('cat-color-swatches').querySelectorAll('div').forEach(el=>{
-    el.style.boxShadow = el.style.background===col ? '0 0 0 3px var(--text)' : 'none';
-  });
+  document.querySelectorAll('#cat-color-swatches .cc-dot').forEach(el=>el.classList.toggle('on', el.dataset.c.toLowerCase()===col.toLowerCase()));
 }
 
 function saveCat() {
