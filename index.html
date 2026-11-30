@@ -3213,7 +3213,7 @@ function gzMoment(k){
 
 
 // ---- Avisos en el celular (Web Push) · mensajero en Cloudflare
-const PUSH_URL = (localStorage.getItem('mf_push_url') || 'https://montsesflow-push.example.workers.dev').replace(/\/$/, '');
+const PUSH_URL = (localStorage.getItem('mf_push_url') || 'https://montsesflow-push.mondeleonlic.workers.dev').replace(/\/$/, '');
 const _PUSH_ON = !/example\.workers\.dev$/.test(PUSH_URL);
 if (_PUSH_ON) document.body.classList.add('push-on');
 function _unb64(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c=>c.charCodeAt(0)); }
