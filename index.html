@@ -46,6 +46,16 @@
 .eis-tag.i{background:#fff3cd;color:#8a6200}
 .eis-tag.u{background:#fde8e8;color:#a03030}
 /* ---- JAM SESH ---- */
+.wheel-wrap{position:relative;display:flex;justify-content:center;gap:18px;height:180px;margin:6px 0 18px;-webkit-mask-image:linear-gradient(#0000,#000 32%,#000 68%,#0000);mask-image:linear-gradient(#0000,#000 32%,#000 68%,#0000)}
+.wheel-band{position:absolute;left:14px;right:14px;top:72px;height:36px;border-radius:12px;background:#F1F3EC;pointer-events:none}
+.wheel-col{position:relative;display:flex;align-items:center;gap:6px}
+.wheel{height:180px;width:56px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:72px 0;position:relative;overscroll-behavior:contain}
+.wheel::-webkit-scrollbar{display:none}
+.wheel div{height:36px;line-height:36px;text-align:center;scroll-snap-align:center;font-size:1.15rem;font-weight:600;color:#B4B8AE;font-variant-numeric:tabular-nums;cursor:pointer;transition:color .12s,font-size .12s}
+.wheel div.sel{color:#2B2F29;font-weight:800;font-size:1.45rem}
+.wheel-u{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#8A8F86;font-weight:700;width:26px}
+.jam-go{width:100%}
+.jam-go:disabled{opacity:.4;pointer-events:none}
 .jam-btn{padding:3px 9px;font-size:.65rem;font-weight:800;border:none;border-radius:6px;background:var(--accent-light);color:var(--accent);cursor:pointer;transition:background .15s}
 .jam-btn:hover,.jam-btn.active{background:var(--accent);color:#fff}
 .jam-bar-wrap{background:#eef2e6;border-radius:8px;overflow:hidden;height:8px;margin:10px 0 4px}
@@ -1618,13 +1628,12 @@ body.jardin-full .content-area{padding:0}
     <div class="modal-body">
       <input type="hidden" id="jam-task-id"/>
       <div id="jam-task-label" style="font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:4px"></div>
-      <div style="font-size:.78rem;color:var(--text2);margin-bottom:14px">¿Cuánto tiempo?</div>
-      <div class="focus-opts">
-        <button onclick="startJamSesh(25)">25 min</button>
-        <button onclick="startJamSesh(45)">45 min</button>
-        <button onclick="startJamSesh(60)">60 min</button>
-        <button onclick="startJamSesh(90)">90 min</button>
+      <div class="wheel-wrap" id="jam-wheels">
+        <div class="wheel-band"></div>
+        <div class="wheel-col"><div class="wheel" id="jw-h" data-n="0"></div><span class="wheel-u">h</span></div>
+        <div class="wheel-col"><div class="wheel" id="jw-m" data-n="0"></div><span class="wheel-u">min</span></div>
       </div>
+      <button class="modal-btn primary jam-go" id="jam-go" onclick="jamGo()">Empezar</button>
     </div>
   </div>
 </div>
@@ -5225,6 +5234,28 @@ function openJamModal(id) {
   document.getElementById('jam-task-id').value = id;
   document.getElementById('jam-task-label').textContent = item.text;
   openModal('jam-modal');
+  _jamWheels(20);
+}
+function _jamWheels(total) {
+  const H = document.getElementById('jw-h'), M = document.getElementById('jw-m');
+  const fill = (el, vals) => { el.innerHTML = vals.map(v => `<div data-v="${v}">${String(v).padStart(2,'0')}</div>`).join(''); };
+  fill(H, [0,1,2,3,4,5]); fill(M, Array.from({length:12}, (_,i)=>i*5));
+  const mark = el => { const k = Math.max(0, Math.min(el.children.length-1, Math.round(el.scrollTop/36))); [...el.children].forEach((c,i)=>c.classList.toggle('sel', i===k)); el.dataset.n = k; return Number(el.children[k].dataset.v); };
+  const upd = () => { const t = Number(H.children[H.dataset.n||0].dataset.v)*60 + Number(M.children[M.dataset.n||0].dataset.v); document.getElementById('jam-go').disabled = t <= 0; };
+  [H, M].forEach(el => {
+    el.onscroll = () => { mark(el); upd(); };
+    el.onclick = e => { const c = e.target.closest('div[data-v]'); if (c) el.scrollTo({ top: [...el.children].indexOf(c)*36, behavior:'smooth' }); };
+  });
+  requestAnimationFrame(() => {
+    H.scrollTop = Math.floor(total/60)*36; M.scrollTop = Math.round((total%60)/5)*36;
+    mark(H); mark(M); upd();
+  });
+}
+function jamGo() {
+  const H = document.getElementById('jw-h'), M = document.getElementById('jw-m');
+  const t = Number(H.children[H.dataset.n||0].dataset.v)*60 + Number(M.children[M.dataset.n||0].dataset.v);
+  if (t <= 0) return;
+  startJamSesh(t);
 }
 
 // ---------- CONCENTRARME (isla flotante) ----------
