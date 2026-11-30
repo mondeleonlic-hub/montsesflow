@@ -887,6 +887,7 @@ body.ar-open{overflow:hidden}
 .dl-row{display:flex;gap:10px;align-items:flex-start;padding:2px 0 16px;position:relative;border:0;transition:transform .15s ease}
 .dl-row.dy-dragging{background:#fff;border-radius:16px}
 .dl-row.drop-before{box-shadow:0 -2px 0 0 var(--accent)}.dl-row.drop-after{box-shadow:0 2px 0 0 var(--accent)}
+.dl-h em{display:block;font-style:normal;color:#A7ABA2;font-size:.7rem;margin-top:1px}
 .dl-h{width:42px;flex:none;font-size:.76rem;font-weight:400;color:#6b7280;padding-top:3px}
 .dl-rail{position:relative;width:9px;flex:none;align-self:stretch}
 .dl-rail:after{content:'';position:absolute;left:4px;top:14px;bottom:-18px;width:1px;background:#ECEEE8}
@@ -1223,6 +1224,7 @@ body.jardin-full .content-area{padding:0}
 .sub-inp-row button{font-weight:400;color:#46552C}
 .dt-combo{display:flex;gap:10px;align-items:center;box-shadow:inset 0 -1px 0 #D9DCD2}
 .dt-combo .modal-input{box-shadow:none!important;flex:1;min-width:0}.dt-combo .modal-input[type=time]{flex:0 0 104px}
+.dt-end{display:none;align-items:center;gap:10px;margin-top:8px;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#8A8F86}.dt-end.on{display:flex}.dt-end .modal-input{flex:0 0 104px;box-shadow:inset 0 -1px 0 #D9DCD2!important;text-transform:none;letter-spacing:0;font-size:.88rem;color:#2B2F29}
 .dt-combo:focus-within{box-shadow:inset 0 -1.5px 0 #34C759}
 .eis-quad .q-top{display:grid;grid-template-columns:104px 1fr 1fr;margin-bottom:6px}
 .eis-quad .q-body{display:grid;grid-template-columns:104px 1fr}
@@ -1247,6 +1249,9 @@ body.jardin-full .content-area{padding:0}
 .cc-dot{width:26px;height:26px;border-radius:50%;border:0;padding:0;cursor:pointer;transition:box-shadow .15s,transform .15s}
 .cc-dot:hover{transform:scale(1.08)}
 .cc-dot.on{box-shadow:0 0 0 2.5px #fff,0 0 0 4px #1C2018}
+.notif-row{display:none}body.push-on .notif-row{display:block}.notif-row.off{opacity:.45}
+.push-ok{display:inline-flex;align-items:center;gap:7px;font-size:.82rem;font-weight:400;color:#46552C}.push-ok i{width:7px;height:7px;border-radius:50%;background:#34C759}
+.push-btns{display:flex;gap:8px;margin-top:10px}.btn-sm.push-off{background:#fff;box-shadow:inset 0 0 0 1px #E4E6DF;color:#6b7280}
 /* Botones · olivo suave (tinte, sin relleno fuerte) */
 .add-btn-top,.btn-sm,.panel .btn-sm,.modal-btn.primary,.ai-toggle,.live-badge{background:#E9EEDD;color:#46552C;box-shadow:none;font-weight:500}
 .add-btn-top:hover,.btn-sm:hover,.modal-btn.primary:hover{background:#DFE6CF}
@@ -1438,12 +1443,17 @@ body.jardin-full .content-area{padding:0}
       <div class="modal-row dt-row">
         <div>
           <label class="modal-label">Fecha</label>
-          <div class="dt-combo"><input class="modal-input" type="date" id="add-date"/><input class="modal-input" type="time" id="add-time" aria-label="Hora"/></div>
+          <div class="dt-combo"><input class="modal-input" type="date" id="add-date" oninput="notifSync('add')"/><input class="modal-input" type="time" id="add-time" aria-label="Hora" oninput="notifSync('add')"/></div>
+          <div class="dt-end" id="add-end-wrap"><span>Hasta</span><input class="modal-input" type="time" id="add-timeend" aria-label="Hora de fin"/></div>
         </div>
         <div>
           <label class="modal-label">Deadline</label>
           <input class="modal-input" type="date" id="add-deadline"/>
         </div>
+      </div>
+      <div class="notif-row">
+        <label class="modal-label">Aviso</label>
+        <select class="modal-select" id="add-notify"><option value="">Sin aviso</option><option value="10">10 min antes</option><option value="30">30 min antes</option><option value="60">1 hora antes</option><option value="0">A la hora</option></select>
       </div>
       <div>
         <label class="modal-label">Acciones / subtareas</label>
@@ -1553,12 +1563,17 @@ body.jardin-full .content-area{padding:0}
       <div class="modal-row dt-row">
         <div>
           <label class="modal-label">Fecha</label>
-          <div class="dt-combo"><input class="modal-input" type="date" id="edit-date"/><input class="modal-input" type="time" id="edit-time" aria-label="Hora"/></div>
+          <div class="dt-combo"><input class="modal-input" type="date" id="edit-date" oninput="notifSync('edit')"/><input class="modal-input" type="time" id="edit-time" aria-label="Hora" oninput="notifSync('edit')"/></div>
+          <div class="dt-end" id="edit-end-wrap"><span>Hasta</span><input class="modal-input" type="time" id="edit-timeend" aria-label="Hora de fin"/></div>
         </div>
         <div>
           <label class="modal-label">Deadline</label>
           <input class="modal-input" type="date" id="edit-deadline"/>
         </div>
+      </div>
+      <div class="notif-row">
+        <label class="modal-label">Aviso</label>
+        <select class="modal-select" id="edit-notify"><option value="">Sin aviso</option><option value="10">10 min antes</option><option value="30">30 min antes</option><option value="60">1 hora antes</option><option value="0">A la hora</option></select>
       </div>
       <div>
         <label class="modal-label">Acciones / subtareas</label>
@@ -2237,6 +2252,7 @@ function save() {
   try { localStorage.setItem('mf_v2', JSON.stringify(d)); } catch(e){}
   if (_db) _queuePush();
   updateSidebarBadges();
+  if (typeof pushResync === 'function') pushResync();
 }
 
 function load() {
@@ -2416,8 +2432,9 @@ function _recurNext(ds, recur, rc) {
 function _daysBetween(a, b) { return Math.round((new Date(b+'T12:00:00') - new Date(a+'T12:00:00'))/86400000); }
 function _itemDay(i) { return i.date || i.scheduledDate || ''; }
 function _weekStart() { const d = new Date(); d.setDate(d.getDate() - ((d.getDay()+6)%7)); return _ymd(d); }
-function _moveItemTo(i, newDay) {
+function _moveItemTo(i, newDay, keepTime) {
   const old = _itemDay(i);
+  if (!keepTime && i.date !== newDay) { i.time = ''; i.timeEnd = ''; }
   i.date = newDay;
   if (i.scheduledDate) i.scheduledDate = newDay;
   if (i.deadline && old) { const dl = new Date(i.deadline+'T12:00:00'); dl.setDate(dl.getDate()+_daysBetween(old, newDay)); i.deadline = _ymd(dl); }
@@ -2441,7 +2458,7 @@ function cleanMissedRecurring() {
       if (idx === 0 && !hasCurrent) {
         let nd = _itemDay(i);
         while (nd < today) nd = _recurNext(nd, i.recur, i.rc);
-        _moveItemTo(i, nd);
+        _moveItemTo(i, nd, true);
       } else {
         i.archived = true; i.archivedReason = 'repetitiva-no-hecha';
       }
@@ -2462,7 +2479,7 @@ function _spawnNextRecurring(item) {
   copy.created = new Date().toISOString();
   (copy.subtasks||[]).forEach(s => s.done = false);
   copy.date = _itemDay(item) || today; if (copy.scheduledDate) copy.scheduledDate = copy.date;
-  _moveItemTo(copy, nd);
+  _moveItemTo(copy, nd, true);
   items.push(copy);
   item.nextId = copy.id;
 }
@@ -3194,6 +3211,110 @@ function gzMoment(k){
   renderLogDiario(); showToast(m[d][k] ? 'Un día más para tu jardín' : 'Quitado');
 }
 
+
+// ---- Avisos en el celular (Web Push) · mensajero en Cloudflare
+const PUSH_URL = (localStorage.getItem('mf_push_url') || 'https://montsesflow-push.example.workers.dev').replace(/\/$/, '');
+const _PUSH_ON = !/example\.workers\.dev$/.test(PUSH_URL);
+if (_PUSH_ON) document.body.classList.add('push-on');
+function _unb64(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c=>c.charCodeAt(0)); }
+function _pushStandalone(){ return navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+function _pushCan(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+let _pushSp = '';
+async function _pushSpace(){
+  if (_pushSp) return _pushSp;
+  try {
+    if (_fbKey && _fbProj) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mf-push|' + _fbProj + '|' + _fbKey)); _pushSp = Array.from(new Uint8Array(d)).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+  } catch(e){}
+  return _pushSp || _pushSid();
+}
+function _pushSid(){ try { return localStorage.getItem('mf_push_sid') || ''; } catch(e){ return ''; } }
+async function _pushApi(path, body){
+  const r = await fetch(PUSH_URL + path, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const j = await r.json().catch(()=>({})); j._s = r.status; return j;
+}
+function _pushSection(){
+  if (!_PUSH_ON) return '';
+  let body;
+  if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    body = `<div class="settings-row"><label>Avisos</label><span class="push-ok"><i></i>Sincronizados con tu iPhone</span></div>`;
+  } else if (!_pushCan() || !_pushStandalone()) {
+    body = `<div class="settings-row"><label>Para recibir avisos, abre Flow desde el ícono de tu pantalla de inicio.</label></div>`;
+  } else if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
+    body = `<div class="settings-row"><label>Los avisos están bloqueados. Actívalos en Ajustes del iPhone › Notificaciones › Flow.</label></div>`;
+  } else if (_pushSid()) {
+    body = `<div class="settings-row"><label>Avisos</label><span class="push-ok"><i></i>Activos</span></div>
+      <div class="push-btns"><button class="btn-sm" onclick="pushTest()">Enviar prueba</button><button class="btn-sm push-off" onclick="pushDisable()">Desactivar</button></div>`;
+  } else {
+    body = `<button class="btn-sm" onclick="pushEnable()">Activar avisos en este dispositivo</button>`;
+  }
+  return `<div class="settings-section"><div class="settings-title">Notificaciones</div>${body}</div>`;
+}
+async function pushEnable(){
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { showToast('Sin permiso de notificaciones'); renderSettings(); return; }
+    const reg = await navigator.serviceWorker.ready;
+    const key = (await (await fetch(PUSH_URL + '/vapid')).json()).key;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:_unb64(key) });
+    const r = await _pushApi('/sub', { sub: sub.toJSON(), space: await _pushSpace() });
+    if (!r.sid) throw new Error('sub');
+    localStorage.setItem('mf_push_sid', r.sid); localStorage.setItem('mf_push_sync', '{}');
+    renderSettings(); showToast('Avisos activados'); pushResync(true);
+    pushTest();
+  } catch(e) { showToast('No se pudo activar'); }
+}
+async function pushTest(){ const r = await _pushApi('/test', { sid:_pushSid() }).catch(()=>({})); if (r._s === 404) { _pushReset(); } }
+async function pushDisable(){
+  try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch(e){}
+  _pushReset(); showToast('Avisos desactivados');
+}
+function _pushReset(){ try { localStorage.removeItem('mf_push_sid'); localStorage.removeItem('mf_push_sync'); } catch(e){} if (typeof renderSettings==='function' && document.getElementById('panel-settings')) renderSettings(); }
+function _endOk(p){ const a = document.getElementById(p+'-time').value, b = document.getElementById(p+'-timeend').value; return (a && b && b > a) ? b : ''; }
+function _durTxt(a,b){ const m = v => { const [x,y] = v.split(':').map(Number); return x*60+(y||0); }, d = m(b)-m(a), hh = Math.floor(d/60), mi = d%60; return (hh ? hh+' h' : '') + (hh && mi ? ' ' : '') + (mi ? mi+' min' : ''); }
+function notifSync(p){
+  const sel = document.getElementById(p+'-notify'); if (!sel) return;
+  const ok = !!(document.getElementById(p+'-date').value && document.getElementById(p+'-time').value);
+  sel.disabled = !ok; sel.parentElement.classList.toggle('off', !ok);
+  const w = document.getElementById(p+'-end-wrap'), t = document.getElementById(p+'-time').value;
+  if (w) { w.classList.toggle('on', !!t); if (!t) document.getElementById(p+'-timeend').value = ''; }
+}
+function _pushWant(){
+  const now = Date.now(), want = {};
+  items.forEach(it => {
+    if (it.done || it.archived || it.notify === undefined || it.notify === null || it.notify === '' || !it.date || !it.time) return;
+    const [y,m,d] = it.date.split('-').map(Number), [hh,mm] = it.time.split(':').map(Number);
+    const fire = new Date(y, m-1, d, hh, mm).getTime(); if (!fire) return;
+    const mins = Number(it.notify), out = [];
+    const lbl = mins === 60 ? '1 hora' : mins + ' minutos';
+    if (mins > 0) out.push({ at: fire - mins*60000, title: it.text, body: 'Empieza en ' + lbl });
+    out.push({ at: fire, title: it.text, body: 'Empieza ahora' });
+    const live = out.filter(o => o.at > now - 60000); if (!live.length) return;
+    want[String(it.id)] = live;
+  });
+  return want;
+}
+let _wpT = null, _pushBusy = false;
+function pushResync(force){ if (!_PUSH_ON) return; clearTimeout(_wpT); _wpT = setTimeout(_pushRun, force ? 50 : 1500); }
+async function _pushRun(){
+  if (_pushBusy) return; _pushBusy = true;
+  try {
+    const sid = await _pushSpace(); if (!sid) return;
+    let last = {}; try { last = JSON.parse(localStorage.getItem('mf_push_sync') || '{}'); } catch(e){}
+    const want = _pushWant(), next = { ...last };
+    for (const id of Object.keys(want)) {
+      const h = JSON.stringify(want[id]); if (last[id] === h) continue;
+      const r = await _pushApi('/set', { space: sid, id, items: want[id] });
+      if (r._s === 404) return;
+      if (r.ok) next[id] = h;
+    }
+    for (const id of Object.keys(last)) if (!want[id]) { const r = await _pushApi('/del', { space: sid, id }); if (r.ok) delete next[id]; }
+    localStorage.setItem('mf_push_sync', JSON.stringify(next));
+  } catch(e) {} finally { _pushBusy = false; }
+}
+document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState === 'visible') pushResync(); });
+setTimeout(()=>pushResync(true), 6000);
+
 // ---- menú lateral contraíble
 function toggleSb(){ const on = document.body.classList.toggle('sb-min'); try{ localStorage.setItem('mf_sb_min', on?'1':'0'); }catch(e){} setTimeout(()=>window.dispatchEvent(new Event('resize')), 230); }
 (function(){ try{ if (localStorage.getItem('mf_sb_min')==='1') document.body.classList.add('sb-min'); }catch(e){}
@@ -3578,7 +3699,7 @@ function _arLabel(x){ if (x.id) { const t = items.find(i=>i.id===x.id); return t
 function _arPlan(){
   const today = todayStr(), now = new Date(), nowM = now.getHours()*60+now.getMinutes();
   let start = Math.max(9*60, Math.ceil((nowM+5)/30)*30);
-  const fixed = items.filter(i=>!i.archived && !i.done && _arToday(i) && i.time).map(i=>({ from:_mins(i.time), to:_mins(i.time)+60, text:i.text, kind:'a', id:i.id }));
+  const fixed = items.filter(i=>!i.archived && !i.done && _arToday(i) && i.time).map(i=>({ from:_mins(i.time), to:(i.timeEnd ? _mins(i.timeEnd) : _mins(i.time)+60), text:i.text, kind:'a', id:i.id }));
   const pr = _arPrio().filter(x=>!(x.id && fixed.some(f=>f.id===x.id)));
   const fam = _ar.fam.on ? { from:_mins(_ar.fam.from), to:_mins(_ar.fam.to), text:'Family time', kind:'f' } : null;
   const busy = fixed.concat(fam ? [fam] : []);
@@ -3608,7 +3729,7 @@ function arFinish(){
   };
   // pendientes de ayer
   Object.entries(_ar.late).forEach(([id,v])=>{ const t = items.find(i=>i.id===Number(id)); if (!t) return;
-    if (v.to==='hoy') t.date = today; else if (v.to==='otro') t.date = v.d || _arAdd(today,1); else if (v.to==='bandeja') { t.date = ''; t.time = ''; } });
+    const nd = v.to==='hoy' ? today : v.to==='otro' ? (v.d || _arAdd(today,1)) : null; if (nd) { if (t.date !== nd) { t.time = ''; t.timeEnd = ''; } t.date = nd; } else if (v.to==='bandeja') { t.date = ''; t.time = ''; t.timeEnd = ''; } });
   // compromisos que me tocan hoy
   Object.entries(_ar.comp||{}).forEach(([id,on])=>{ const t = items.find(i=>i.id===Number(id)); if (!t) return; if (on) { t.date = today; } else if (t.date===today) { t.date = ''; t.time = ''; } });
   // lavadores
@@ -3915,10 +4036,10 @@ function _dayRow(i, D, nowId) {
   const today = todayStr(), cat = getCat(i.cat), subs = i.subtasks||[], col = (cat && cat.color) || '#9ca3af';
   const late = !i.done && i.date && i.date < today, isNow = nowId === i.id && !i.done;
   const nextLbl = D < today ? 'hoy' : 'mañana';
-  const sm = [h(cat.name), subs.length ? `${subs.filter(s=>s.done).length}/${subs.length}` : '', i.recur ? 'repite' : '', late ? `<b style="color:#C4003C;font-weight:400">vencida ${fmtDate(i.date)}</b>` : ''].filter(Boolean).join(' · ');
+  const sm = [h(cat.name), (i.time && i.timeEnd) ? _durTxt(i.time, i.timeEnd) : '', subs.length ? `${subs.filter(s=>s.done).length}/${subs.length}` : '', i.recur ? 'repite' : '', late ? `<b style="color:#C4003C;font-weight:400">vencida ${fmtDate(i.date)}</b>` : ''].filter(Boolean).join(' · ');
   const jamOn = window._jam && window._jam.id === i.id;
   return `<div class="dy-task dl-row${i.done?' done':''}${isNow?' now':''}${_sel.has(i.id)?' sel':''}" id="dl-${i.id}" draggable="true" data-id="${i.id}" ondragstart="dragStart(event,${i.id})" ondragend="dragEnd(event)"${i.done?'':` ondragover="dayRowOver(event)" ondragleave="dayRowLeave(event)" ondrop="dayReorder(event,${i.id},'${D}')"`}>
-    <span class="dl-h">${i.time ? h(i.time) : ''}</span>
+    <span class="dl-h">${i.time ? h(i.time) : ''}${i.time && i.timeEnd ? `<em>${h(i.timeEnd)}</em>` : ''}</span>
     <span class="dl-rail"><i style="background:${col}"></i></span>
     <div class="dl-card">
       <div class="dy-text dl-tx" onclick="taskClick(event,${i.id})">${h(i.text)}</div>
@@ -3978,11 +4099,12 @@ function _placeAt(t, cur, idx, D) {
   const get = x => items.find(i=>i.id===x), prev = get(cur[idx-1]), next = get(cur[idx+1]);
   const mm = v => { const [a,b] = v.split(':').map(Number); return a*60+(b||0); };
   const hh = m => { m = Math.max(6*60, Math.min(23*60+45, Math.round(m/15)*15)); return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
-  const old = t.time || '';
+  const old = t.time || '', dur = (old && t.timeEnd) ? mm(t.timeEnd)-mm(old) : 0;
   if (prev && prev.time && next && next.time) { t.time = hh((mm(prev.time)+mm(next.time))/2); if (mm(t.time) < mm(prev.time)) t.time = prev.time; }
   else if (prev && prev.time) t.time = hh(mm(prev.time)+30);
   else if (next && next.time) t.time = hh(mm(next.time)-30);
   else t.time = '';
+  { const e = t.time ? mm(t.time)+dur : 0; t.timeEnd = (t.time && dur > 0 && e < 24*60) ? String(Math.floor(e/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0') : ''; }
   const en = _dayEntry(D); en.ord = cur; _putEntry(en);
   save(); renderCurrent();
   if (t.time !== old) showToast(t.time ? 'Quedó a las ' + t.time : 'Quedó sin hora');
@@ -4741,6 +4863,7 @@ function renderSettings() {
       <div class="settings-title">Completadas</div>
       <button class="btn-sm" onclick="switchTab('done')">Ver completadas</button>
     </div>
+    ${_pushSection()}
     <div class="settings-section">
       <div class="settings-title">Asistente IA</div>
       <div class="settings-row">
@@ -4804,7 +4927,7 @@ function openAddModal() {
   document.getElementById('add-text').value = '';
   document.getElementById('add-note').value = '';
   document.getElementById('add-date').value = '';
-  document.getElementById('add-time').value = '';
+  document.getElementById('add-time').value = ''; document.getElementById('add-timeend').value = '';
   document.getElementById('add-deadline').value = '';
   document.getElementById('add-delegado').value = ''; document.getElementById('add-con').value = ''; document.getElementById('add-result').value = ''; _compToggle('add');
   document.getElementById('add-priority').value = '3';
@@ -4814,7 +4937,7 @@ function openAddModal() {
   document.getElementById('add-deleg-tel').value = ''; delegInput('add', true); catAddClose('add');
   ['add-chip-i','add-chip-ni','add-chip-u','add-chip-nu'].forEach(id=>{ document.getElementById(id).className='eis-chip'; });
   window._addSubs = [];
-  renderSubList('add'); eisQuad('add'); optSync('add', true);
+  renderSubList('add'); eisQuad('add'); optSync('add', true); document.getElementById('add-notify').value = ''; notifSync('add');
   openModal('add-modal');
   setTimeout(()=>document.getElementById('add-text').focus(),100);
 }
@@ -4830,7 +4953,9 @@ function addItem() {
     priority: Number(document.getElementById('add-priority').value)||3,
     date: document.getElementById('add-date').value,
     time: document.getElementById('add-time').value,
+    timeEnd: _endOk('add'),
     deadline: document.getElementById('add-deadline').value,
+    notify: document.getElementById('add-notify').value,
     delegado: document.getElementById('add-delegado').value.trim(), con: _compVal('add','con'), result: _compVal('add','result'),
     recur: document.getElementById('add-recur').value,
     rc: rcRead('add'),
@@ -4867,8 +4992,9 @@ function openEditModal(id) {
   document.getElementById('edit-text').value = item.text||'';
   document.getElementById('edit-note').value = item.note||'';
   document.getElementById('edit-date').value = item.date||'';
-  document.getElementById('edit-time').value = item.time||'';
+  document.getElementById('edit-time').value = item.time||''; document.getElementById('edit-timeend').value = item.timeEnd||'';
   document.getElementById('edit-deadline').value = item.deadline||'';
+  document.getElementById('edit-notify').value = (item.notify===undefined||item.notify===null) ? '' : String(item.notify); notifSync('edit');
   document.getElementById('edit-delegado').value = item.delegado||''; document.getElementById('edit-con').value = item.con||''; document.getElementById('edit-result').value = item.result||'';
   document.getElementById('edit-priority').value = item.priority||3;
   document.getElementById('edit-tipo').value = (['todo','compromisos','proyectos','extra'].includes(item.cat_key) ? item.cat_key : 'todo'); _compToggle('edit');
@@ -4897,8 +5023,9 @@ function saveEdit() {
   { const _z = _gzRead('edit', item.cat); if (_z) item.zone = _z; else delete item.zone; }
   item.priority = Number(document.getElementById('edit-priority').value)||3;
   item.date = document.getElementById('edit-date').value;
-  item.time = document.getElementById('edit-time').value;
+  item.time = document.getElementById('edit-time').value; item.timeEnd = _endOk('edit');
   item.deadline = document.getElementById('edit-deadline').value;
+  item.notify = document.getElementById('edit-notify').value;
   item.delegado = document.getElementById('edit-delegado').value.trim(); item.con = _compVal('edit','con'); item.result = _compVal('edit','result');
   item.recur = document.getElementById('edit-recur').value;
   item.rc = rcRead('edit');
