@@ -898,6 +898,10 @@ body.ar-open{overflow:hidden}
 .dl-row.dy-dragging{background:#fff;border-radius:16px}
 .dl-row.drop-before{box-shadow:0 -2px 0 0 var(--accent)}.dl-row.drop-after{box-shadow:0 2px 0 0 var(--accent)}
 .dl-pushed{color:#9aa08f}
+.hb-ic{width:40px;height:40px;border:none;border-radius:50%;background:#F1F3EC;color:#9aa08f;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.hb-nm{flex:1;min-width:0;border:none;background:none;font:inherit;font-size:.9rem;font-weight:300;color:#2B2F29;padding:6px 0;outline:none}
+.hb-nm::placeholder{color:#A7ABA2}
+.dl-lk{display:inline-grid;place-items:center;vertical-align:middle;text-decoration:none;color:#CDD0C8}
 .dl-h em{display:block;font-style:normal;color:#A7ABA2;font-size:.7rem;margin-top:1px}
 .dl-h{width:42px;flex:none;font-size:.76rem;font-weight:400;color:#6b7280;padding-top:3px}
 .dl-rail{position:relative;width:9px;flex:none;align-self:stretch}
@@ -1153,7 +1157,7 @@ body.jardin-full .content-area{padding:0}
 .gz-mo-b.on{color:#2B2F29}
 .gz-mo-e{border:none;background:none;padding:2px;color:#CDD0C8;cursor:pointer;display:inline-grid;place-items:center}
 .gz-mo-e:hover{color:#9aa08f}
-.dl-duo{display:flex;flex-wrap:wrap;gap:6px 30px;align-items:flex-start;margin:20px 0 4px}
+.dl-duo{display:flex;flex-wrap:wrap;gap:18px 30px;align-items:flex-start;margin:20px 0 4px}
 .dl-duo .gz-mo{margin:0}
 .dl-duo .dl-minis{gap:12px;flex-wrap:nowrap}
 .dl-duo .dl-minis button{width:auto;min-width:46px}
@@ -3092,9 +3096,14 @@ function addHabit(){
   const inp=document.getElementById('hab-inp'),emo=document.getElementById('hab-emo');
   const t=inp?inp.value.trim():'';if(!t)return;
   const habs=_getHabits();
-  habs.push({id:Date.now(),text:t});
-  _saveHabits(habs);if(inp)inp.value='';renderLogDiario();
+  habs.push(Object.assign({id:Date.now(),text:t}, _habNewIc ? {ic:_habNewIc} : {}));
+  _saveHabits(habs);_habNewIc=null;_habIcOpen=null;_habEdit=false;renderLogDiario();
 }
+let _habIcOpen=null,_habNewIc=null;
+function habIcOpen(id){ _habIcOpen = _habIcOpen===id ? null : id; renderLogDiario(); }
+function habSetIc(id,k){ if(id==='new'){ _habNewIc=k; } else { const hs=_getHabits(), x=hs.find(y=>y.id===id); if(x){ x.ic=k; _saveHabits(hs); } } _habIcOpen=null; renderLogDiario(); }
+function habRename(id,v){ v=(v||'').trim(); if(!v) return; const hs=_getHabits(), x=hs.find(y=>y.id===id); if(x && x.text!==v){ x.text=v; _saveHabits(hs); } }
+function habEnter(inp){ inp.blur(); _habIcOpen=null; _habEdit=false; renderLogDiario(); }
 function removeHabit(id){_saveHabits(_getHabits().filter(h=>h.id!==id));renderLogDiario();}
 // ---------- Hábitos que crecen: semilla → brote → planta → flor ----------
 function _habitStage(st) {
@@ -3240,37 +3249,49 @@ function _gzRead(p, catId){ return catZone(catId)===null ? (_gzSel[p] || undefin
 
 // ---- momentos de un toque (Log diario)
 const MOM_DEF = { family:['Familia','home'], love:['Bren','heart'], vibes:['Me gustó','sparkle'] };
-const MOM_ICONS = ['home','users','heart','sparkle','star','leaf','moon','bolt','bulb','camera','book','dumbbell','utensils','car'];
-function _momCfg(k){ const c = (_getMoments()._cfg) || {}; return { t: c[k+'_t'] || MOM_DEF[k][0], i: c[k+'_i'] || MOM_DEF[k][1] }; }
+const MOM_ICONS = ['home','users','heart','sparkle','star','leaf','moon','bolt','bulb','camera','book','dumbbell','utensils','car','drop','laptop'];
+function _momKeys(){
+  const c = (_getMoments()._cfg) || {};
+  const base = Object.keys(MOM_DEF).filter(k=>!c[k+'_d']);
+  const extra = Object.keys(c).map(x=>(x.match(/^(c\d+)_t$/)||[])[1]).filter(k=>k && !c[k+'_d']);
+  return base.concat(extra);
+}
+function _momCfg(k){ const c = (_getMoments()._cfg) || {}, d = MOM_DEF[k] || ['Momento','star']; return { t: c[k+'_t'] || d[0], i: c[k+'_i'] || d[1] }; }
 function _gzMomentsHtml(){
   const d = activeLogDate || todayStr(), m = _getMoments()[d] || {};
-  return `<div class="gz-mo dl-grp"><div class="dl-gl">Momentos<button type="button" class="gz-mo-e" onclick="momEdit()" aria-label="Editar">${ico('pencil',12)}</button></div><div class="gz-mo-r">${Object.keys(MOM_DEF).map(k=>{ const c = _momCfg(k);
-    return `<button type="button" class="gz-mo-b${m[k]?' on':''}" onclick="gzMoment('${k}')"><span class="gz-mo-c">${ico(c.i,22)}</span>${h(c.t)}</button>`; }).join('')}</div></div>`;
+  return `<div class="gz-mo dl-grp"><div class="dl-gl">Momentos<button type="button" class="gz-mo-e" onclick="momEdit()" aria-label="Editar">${ico('pencil',12)}</button></div><div class="gz-mo-r">${_momKeys().map(k=>{ const c = _momCfg(k);
+    return `<button type="button" class="gz-mo-b${m[k]?' on':''}" onclick="gzMoment('${k}')"><span class="gz-mo-c">${ico(c.i,20)}</span>${h(c.t)}</button>`; }).join('')}</div></div>`;
 }
-let _momDraft = null;
+let _momDraft = null, _momOpen = null;
 function momEdit(){
-  _momDraft = {}; Object.keys(MOM_DEF).forEach(k=>{ _momDraft[k] = _momCfg(k); });
+  _momDraft = { list: _momKeys().map(k=>Object.assign({k}, _momCfg(k))), nw: { t:'', i:'star' } };
+  _momOpen = null;
   let o = document.getElementById('mom-modal');
   if (!o) { o = document.createElement('div'); o.className = 'modal-overlay'; o.id = 'mom-modal'; document.body.appendChild(o); }
   _momPaint(); openModal('mom-modal');
 }
+function _momGrid(who){ return _momOpen===who ? `<div class="mom-ic" style="margin:0 0 12px 52px">${MOM_ICONS.map(n=>`<button type="button" onclick="momIcon('${who}','${n}')" aria-label="${n}">${ico(n,18)}</button>`).join('')}</div>` : ''; }
 function _momPaint(){
   const o = document.getElementById('mom-modal'); if (!o) return;
-  o.innerHTML = `<div class="modal-box" style="max-width:380px"><div class="modal-header"><div class="modal-title">Momentos</div><button class="modal-close" onclick="closeModal('mom-modal')">${ico('plus',18,'style="transform:rotate(45deg)"')}</button></div>
-  <div class="modal-body">${Object.keys(MOM_DEF).map(k=>{ const c = _momDraft[k];
-    return `<div class="mom-ed"><div class="mom-ed-r"><span class="gz-mo-c on">${ico(c.i,22)}</span><input class="modal-input" id="mom-t-${k}" value="${h(c.t)}" maxlength="14" oninput="_momDraft['${k}'].t=this.value"/></div>
-    <div class="mom-ic">${MOM_ICONS.map(n=>`<button type="button" class="${n===c.i?'on':''}" onclick="momIcon('${k}','${n}')" aria-label="${n}">${ico(n,18)}</button>`).join('')}</div></div>`; }).join('')}
-    <div class="modal-footer" style="margin-top:14px"><button class="modal-btn primary" onclick="momSave()">Guardar</button></div></div></div>`;
+  o.innerHTML = `<div class="modal-box" style="max-width:380px"><div class="modal-header"><div class="modal-title">Momentos</div><button class="modal-close" onclick="momSave()">${ico('plus',18,'style="transform:rotate(45deg)"')}</button></div>
+  <div class="modal-body" style="gap:4px">${_momDraft.list.map((c,x)=>`<div class="dl-he"><button type="button" class="hb-ic" onclick="momOpen('${c.k}')" aria-label="Icono">${ico(c.i,20)}</button><input class="hb-nm" id="mom-t-${c.k}" value="${h(c.t)}" maxlength="14" oninput="_momDraft.list[${x}].t=this.value" onkeydown="if(event.key==='Enter')momSave()"/><button type="button" class="dl-x" onclick="momDel('${c.k}')" aria-label="Quitar">✕</button></div>${_momGrid(c.k)}`).join('')}
+    <div class="dl-he"><button type="button" class="hb-ic" onclick="momOpen('new')" aria-label="Icono">${ico(_momDraft.nw.i,20)}</button><input class="hb-nm" id="mom-new" placeholder="Nuevo momento…" maxlength="14" value="${h(_momDraft.nw.t)}" oninput="_momDraft.nw.t=this.value" onkeydown="if(event.key==='Enter')momSave()"/><button type="button" class="dl-x" style="color:#9aa08f" onclick="momSave()" aria-label="Agregar">+</button></div>${_momGrid('new')}</div></div>`;
 }
-function momIcon(k, n){ _momDraft[k].i = n; _momPaint(); }
+function momOpen(w){ _momOpen = _momOpen===w ? null : w; _momPaint(); }
+function momIcon(w, n){ if (w==='new') _momDraft.nw.i = n; else { const c = _momDraft.list.find(y=>y.k===w); if (c) c.i = n; } _momOpen = null; _momPaint(); }
+function momDel(k){ _momDraft.list = _momDraft.list.filter(y=>y.k!==k); _momPaint(); }
 function momSave(){
-  const m = _getMoments(), c = m._cfg || {};
-  Object.keys(MOM_DEF).forEach(k=>{ const v = _momDraft[k]; c[k+'_t'] = (v.t||'').trim() || MOM_DEF[k][0]; c[k+'_i'] = v.i; });
+  const m = _getMoments(), c = m._cfg || {}, keep = new Set(_momDraft.list.map(y=>y.k));
+  Object.keys(MOM_DEF).forEach(k=>{ c[k+'_d'] = keep.has(k) ? 0 : 1; });
+  Object.keys(c).forEach(x=>{ const mm = x.match(/^(c\d+)_t$/); if (mm && !keep.has(mm[1])) c[mm[1]+'_d'] = 1; });
+  _momDraft.list.forEach(v=>{ c[v.k+'_t'] = (v.t||'').trim() || (MOM_DEF[v.k]||['Momento'])[0]; c[v.k+'_i'] = v.i; });
+  const nt = (_momDraft.nw.t||'').trim();
+  if (nt) { const k = 'c'+Date.now(); c[k+'_t'] = nt; c[k+'_i'] = _momDraft.nw.i; }
   m._cfg = c; _saveMoments(m); closeModal('mom-modal'); renderLogDiario();
 }
 function gzMoment(k){
   const d = activeLogDate || todayStr(), m = _getMoments(); m[d] = m[d] || {}; m[d][k] = !m[d][k]; _saveMoments(m);
-  renderLogDiario(); showToast(m[d][k] ? 'Un día más para tu jardín' : 'Quitado');
+  renderLogDiario(); showToast(!m[d][k] ? 'Quitado' : MOM_DEF[k] ? 'Un día más para tu jardín' : 'Guardado');
 }
 
 
@@ -3852,6 +3873,8 @@ const AR_PIC = {
   cart:'<path d="M3 5h3l2 10h10l2-7H7M10 19.5h.01M17 19.5h.01"/>',
   star:'<path d="M12 3l2.4 5.6 6 .5-4.6 4 1.4 5.9L12 15.8 6.8 19l1.4-5.9-4.6-4 6-.5z"/>' };
 const _arHKind = t => /wake|despert|strech|stretch|levant/i.test(t||'') ? 'wake' : /coffee|caf[eé]|read|lee|lectur/i.test(t||'') ? 'coffee' : /werk|work|gym|ejerc|entren|run|corr|padel|hiit/i.test(t||'') ? 'werk' : 'leaf';
+const _habPath = hb => AR_HIC[hb.ic] || ICON_PATHS[hb.ic] || AR_HIC[_arHKind(hb.text)];
+const HAB_ICS = ['wake','coffee','werk','book','drop','moon','leaf','heart','bolt','bulb','utensils','sparkle','star','home'];
 const _arHShort = hb => ({wake:'Wake up', coffee:'Coffee', werk:'Werkout'}[_arHKind(hb.text)] || String(hb.text||'Hábito').split(/\s+/).slice(0,2).join(' '));
 const _arPIcon = t => /nfc|tarjeta|rese/i.test(t) ? 'nfc' : /manual|libro|curso|lectur/i.test(t) ? 'book' : /c[aá]mara|seguridad|cctv/i.test(t) ? 'cam' : /aroma|botella|producto|etiqueta/i.test(t) ? 'bot' : /compra|app|carrito/i.test(t) ? 'cart' : 'star';
 const _arCk = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
@@ -3907,7 +3930,7 @@ function _arBodyHtml(S){
   const today = todayStr(), need = _arNeed(today); let b = '';
   if (S===1) { const hl = _getHlog()[today]||{}, hs = _getHabits();
     b = hs.length ? `<div class="ar-tiles">${hs.slice(0,6).map(hb=>{ const on = !!hl[hb.id];
-      return `<button type="button" class="${on?'on':''}" onclick="arHab(${hb.id})"><div class="s"><span class="ck">${_arCk}</span>${_arSvg(AR_HIC[_arHKind(hb.text)], on?'#1C2018':'#9aa08f', 34)}</div><b>${h(_arHShort(hb))}</b></button>`; }).join('')}</div>`
+      return `<button type="button" class="${on?'on':''}" onclick="arHab(${hb.id})"><div class="s"><span class="ck">${_arCk}</span>${_arSvg(_habPath(hb), on?'#1C2018':'#9aa08f', 34)}</div><b>${h(_arHShort(hb))}</b></button>`; }).join('')}</div>`
       : '<div class="ar-empty">Aún no tienes hábitos. Agrégalos en el Log diario.</div>';
   } else if (S===2) {
     const gs = [], ps = _arProjects().map(t=>({ k:'t', id:t.id, t:t.text }));
@@ -4255,14 +4278,15 @@ function renderLogDiario() {
   const harvest = _habitHarvest(D, habits);
   let habBody;
   if (_habEdit) {
+    const _g = id => _habIcOpen===id ? `<div class="mom-ic" style="margin:0 0 10px 50px">${HAB_ICS.map(k=>`<button type="button" onclick="habSetIc(${typeof id==='number'?id:"'new'"},'${k}')" aria-label="${k}">${_arSvg(AR_HIC[k]||ICON_PATHS[k],'currentColor',18)}</button>`).join('')}</div>` : '';
     habBody = habits.map(hb=>{ const f = _habFreq(hb);
-      return `<div class="dl-he"><span>${h(hb.text)}</span><select class="hb-freq" onchange="setHabFreq(${hb.id},this.value)">${[[0,'Diario'],[1,'1 por semana'],[2,'2 por semana'],[3,'3 por semana'],[4,'4 por semana'],[5,'5 por semana'],[6,'6 por semana']].map(([v,t])=>`<option value="${v}"${v===f?' selected':''}>${t}</option>`).join('')}</select><button type="button" class="dl-x" onclick="removeHabit(${hb.id})" aria-label="Quitar hábito">✕</button></div>`; }).join('')
-      + `<div style="display:flex;gap:6px;margin-top:10px"><input class="modal-input" id="hab-inp" placeholder="Nuevo hábito…" style="flex:1" onkeydown="if(event.key==='Enter')addHabit()"/><button class="btn-sm" onclick="addHabit()">+</button></div>`;
+      return `<div class="dl-he"><button type="button" class="hb-ic" onclick="habIcOpen(${hb.id})" aria-label="Icono">${_arSvg(_habPath(hb),'currentColor',20)}</button><input class="hb-nm" value="${h(hb.text)}" onchange="habRename(${hb.id},this.value)" onkeydown="if(event.key==='Enter')habEnter(this)"/><select class="hb-freq" onchange="setHabFreq(${hb.id},this.value)">${[[0,'Diario'],[1,'1 por semana'],[2,'2 por semana'],[3,'3 por semana'],[4,'4 por semana'],[5,'5 por semana'],[6,'6 por semana']].map(([v,t])=>`<option value="${v}"${v===f?' selected':''}>${t}</option>`).join('')}</select><button type="button" class="dl-x" onclick="removeHabit(${hb.id})" aria-label="Quitar hábito">✕</button></div>${_g(hb.id)}`; }).join('')
+      + `<div class="dl-he"><button type="button" class="hb-ic" onclick="habIcOpen('new')" aria-label="Icono">${_arSvg(AR_HIC[_habNewIc]||ICON_PATHS[_habNewIc]||AR_HIC.leaf,'currentColor',20)}</button><input class="hb-nm" id="hab-inp" placeholder="Nuevo hábito…" onkeydown="if(event.key==='Enter'){ if(this.value.trim()) addHabit(); else habEnter(this); }"/><button type="button" class="dl-x" style="color:#9aa08f" onclick="addHabit()" aria-label="Agregar">+</button></div>${_g('new')}`;
   } else if (habits.length) {
     habBody = `<div class="dl-minis">${habits.map(hb=>{ const on = !!dayLog[hb.id];
-      return `<button type="button" class="${on?'on':''}" onclick="toggleHabit(${hb.id})"><span class="s">${_arSvg(AR_HIC[_arHKind(hb.text)], on?'#1C2018':'#9aa08f', 26)}</span><b>${h(_arHShort(hb))}</b></button>`; }).join('')}</div>`;
+      return `<button type="button" class="${on?'on':''}" onclick="toggleHabit(${hb.id})"><span class="s">${_arSvg(_habPath(hb), on?'#1C2018':'#9aa08f', 26)}</span><b>${h(_arHShort(hb))}</b></button>`; }).join('')}</div>`;
   } else habBody = `<div class="dl-sm">Sin hábitos todavía.</div><div style="display:flex;gap:6px;margin-top:10px"><input class="modal-input" id="hab-inp" placeholder="Nuevo hábito…" style="flex:1" onkeydown="if(event.key==='Enter')addHabit()"/><button class="btn-sm" onclick="addHabit()">+</button></div>`;
-  const habitsHtml = `<div class="dl-sec"><span>Hábitos</span><span class="r">${habits.length?`Cosecha de ${harvest.month} · ${harvest.total}`:''}${habits.length?` <button type="button" class="dl-lk" onclick="_habEdit=!_habEdit;renderLogDiario()">${_habEdit?'Listo':'Editar'}</button>`:''}</span></div>${habBody}`;
+  const habitsHtml = `<div class="dl-sec"><span>Hábitos</span><span class="r">${habits.length?`Cosecha de ${harvest.month} · ${harvest.total}`:''}${habits.length?` <button type="button" class="dl-lk" onclick="_habEdit=!_habEdit;renderLogDiario()">${ico('pencil',13)}</button>`:''}</span></div>${habBody}`;
 
   // Tu día
   _dayShift = _calcShift(pend);
@@ -4288,7 +4312,7 @@ function renderLogDiario() {
     <button type="button" class="dl-pl" onclick="dayDropAll()">Regresar a la bandeja</button></div>` : '';
 
   const habGrp = `<div class="dl-grp"><div class="dl-gl">Hábitos<button type="button" class="gz-mo-e" onclick="_habEdit=true;renderLogDiario()" aria-label="Editar">${ico('pencil',12)}</button></div>${habBody}</div>`;
-  const duoHtml = (habits.length && !_habEdit) ? `<div class="dl-duo">${habGrp}${_gzMomentsHtml()}</div>` : `${_gzMomentsHtml()}${habitsHtml}`;
+  const duoHtml = (habits.length && !_habEdit) ? `<div class="dl-duo">${habGrp}${_gzMomentsHtml()}</div>` : `${habitsHtml}${_gzMomentsHtml()}`;
   el.innerHTML = `<div class="dl">${headHtml}<div class="dl-wk">${dateCards}</div>${duoHtml}${dayHtml}${closeHtml}</div>`;
   if (_dayPickOpen) _renderPickList();
 }
