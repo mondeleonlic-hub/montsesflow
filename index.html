@@ -1143,10 +1143,19 @@ body.jardin-full .content-area{padding:0}
 .gz-zb{border:none;background:#F0F1EC;color:#4b5563;border-radius:99px;padding:6px 12px;font-size:.76rem;font-weight:700;cursor:pointer}
 .gz-zb.on{background:#1C2018;color:#fff}
 .gz-zr{margin:0 0 12px}
-.gz-mo{margin:2px 0 14px}
-.gz-mo-r{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.gz-mo-b{border:none;background:#F0F1EC;color:#4b5563;border-radius:99px;padding:8px 16px;font-size:.8rem;font-weight:800;cursor:pointer}
-.gz-mo-b.on{background:#1C2018;color:#fff}
+.gz-mo{margin:18px 0 20px;text-align:center}
+.gz-mo .dl-eb{text-align:center}
+.gz-mo-r{display:flex;gap:26px;margin-top:12px;justify-content:center}
+.gz-mo-b{border:none;background:none;color:#8A8F86;padding:0;font-size:.74rem;font-weight:500;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;font-family:inherit}
+.gz-mo-c{width:52px;height:52px;border-radius:50%;background:#F1F3EC;display:grid;place-items:center;color:#9aa08f;transition:background .15s,color .15s}
+.gz-mo-c.on,.gz-mo-b.on .gz-mo-c{background:#B9E26B;color:#2B2F29}
+.gz-mo-b.on{color:#2B2F29}
+.gz-mo-e{border:none;background:none;margin-top:8px;padding:6px;color:#CDD0C8;cursor:pointer;display:inline-grid;place-items:center}
+.gz-mo-e:hover{color:#9aa08f}
+.mom-ed{margin-bottom:16px}.mom-ed-r{display:flex;align-items:center;gap:12px}.mom-ed-r .modal-input{flex:1}
+.mom-ic{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mom-ic button{width:34px;height:34px;border:none;border-radius:50%;background:#F1F3EC;color:#9aa08f;display:grid;place-items:center;cursor:pointer}
+.mom-ic button.on{background:#B9E26B;color:#2B2F29}
 .gz-more{margin-top:14px;border:none;border-radius:99px;background:rgba(28,32,24,.82);color:#fff;font-size:.76rem;font-weight:800;padding:8px 16px;cursor:pointer}
 .gz-side{position:absolute;right:16px;top:70px;bottom:98px;width:340px;max-width:calc(100% - 32px);padding:18px 20px;overflow-y:auto;scrollbar-width:thin}
 .gz-x{border:none;background:rgba(28,32,24,.08);color:var(--text);width:28px;height:28px;border-radius:50%;font-size:1.1rem;line-height:1;cursor:pointer}
@@ -3220,9 +3229,34 @@ function _compVal(p,k){ const t = document.getElementById(p+'-tipo'); return (t 
 function _gzRead(p, catId){ return catZone(catId)===null ? (_gzSel[p] || undefined) : undefined; }
 
 // ---- momentos de un toque (Log diario)
+const MOM_DEF = { family:['Familia','home'], love:['Bren','heart'], vibes:['Me gustó','sparkle'] };
+const MOM_ICONS = ['home','users','heart','sparkle','star','leaf','moon','bolt','bulb','camera','book','dumbbell','utensils','car'];
+function _momCfg(k){ const c = (_getMoments()._cfg) || {}; return { t: c[k+'_t'] || MOM_DEF[k][0], i: c[k+'_i'] || MOM_DEF[k][1] }; }
 function _gzMomentsHtml(){
   const d = activeLogDate || todayStr(), m = _getMoments()[d] || {};
-  return `<div class="gz-mo"><div class="dl-eb">Momentos de un toque</div><div class="gz-mo-r">${[['family','Familia'],['love','Bren'],['vibes','Me gustó']].map(([k,t])=>`<button type="button" class="gz-mo-b${m[k]?' on':''}" onclick="gzMoment('${k}')">${t}</button>`).join('')}</div></div>`;
+  return `<div class="gz-mo"><div class="dl-eb">Momentos</div><div class="gz-mo-r">${Object.keys(MOM_DEF).map(k=>{ const c = _momCfg(k);
+    return `<button type="button" class="gz-mo-b${m[k]?' on':''}" onclick="gzMoment('${k}')"><span class="gz-mo-c">${ico(c.i,22)}</span>${h(c.t)}</button>`; }).join('')}</div><button type="button" class="gz-mo-e" onclick="momEdit()" aria-label="Editar">${ico('pencil',13)}</button></div>`;
+}
+let _momDraft = null;
+function momEdit(){
+  _momDraft = {}; Object.keys(MOM_DEF).forEach(k=>{ _momDraft[k] = _momCfg(k); });
+  let o = document.getElementById('mom-modal');
+  if (!o) { o = document.createElement('div'); o.className = 'modal-overlay'; o.id = 'mom-modal'; document.body.appendChild(o); }
+  _momPaint(); openModal('mom-modal');
+}
+function _momPaint(){
+  const o = document.getElementById('mom-modal'); if (!o) return;
+  o.innerHTML = `<div class="modal-box" style="max-width:380px"><div class="modal-header"><div class="modal-title">Momentos</div><button class="modal-close" onclick="closeModal('mom-modal')">${ico('plus',18,'style="transform:rotate(45deg)"')}</button></div>
+  <div class="modal-body">${Object.keys(MOM_DEF).map(k=>{ const c = _momDraft[k];
+    return `<div class="mom-ed"><div class="mom-ed-r"><span class="gz-mo-c on">${ico(c.i,22)}</span><input class="modal-input" id="mom-t-${k}" value="${h(c.t)}" maxlength="14" oninput="_momDraft['${k}'].t=this.value"/></div>
+    <div class="mom-ic">${MOM_ICONS.map(n=>`<button type="button" class="${n===c.i?'on':''}" onclick="momIcon('${k}','${n}')" aria-label="${n}">${ico(n,18)}</button>`).join('')}</div></div>`; }).join('')}
+    <div class="modal-footer" style="margin-top:14px"><button class="modal-btn primary" onclick="momSave()">Guardar</button></div></div></div>`;
+}
+function momIcon(k, n){ _momDraft[k].i = n; _momPaint(); }
+function momSave(){
+  const m = _getMoments(), c = m._cfg || {};
+  Object.keys(MOM_DEF).forEach(k=>{ const v = _momDraft[k]; c[k+'_t'] = (v.t||'').trim() || MOM_DEF[k][0]; c[k+'_i'] = v.i; });
+  m._cfg = c; _saveMoments(m); closeModal('mom-modal'); renderLogDiario();
 }
 function gzMoment(k){
   const d = activeLogDate || todayStr(), m = _getMoments(); m[d] = m[d] || {}; m[d][k] = !m[d][k]; _saveMoments(m);
@@ -3417,7 +3451,7 @@ function _gzFeed(zid){
   items.forEach(it => { if (it.done && it.doneDate && it.doneDate <= today && zoneOf(it) === zid) { const c = it.cat!=null ? cats.find(x=>x.id===it.cat) : null; put(it.doneDate, { k:'t', id:it.id, text:it.text, sub:c ? c.name : '' }); } });
   const hl = _getHlog();
   _getHabits().forEach(h => { if (_gzHabZone(h) !== zid) return; Object.keys(hl).forEach(d => { if (d <= today && hl[d] && hl[d][h.id]) put(d, { k:'h', id:h.id, text:h.text||'Hábito', sub:'hábito' }); }); });
-  const mo = _getMoments(), MN = { family:'Familia', love:'Bren', vibes:'Me gustó' };
+  const mo = _getMoments(), MN = { family:_momCfg('family').t, love:_momCfg('love').t, vibes:_momCfg('vibes').t };
   Object.keys(mo).forEach(d => { if (d <= today && mo[d] && mo[d][zid]) put(d, { k:'m', id:zid, text:MN[zid], sub:'momento' }); });
   return Object.keys(days).sort().reverse().slice(0, 60).map(d => [d, days[d]]);
 }
