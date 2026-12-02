@@ -1144,15 +1144,24 @@ body.jardin-full .content-area{padding:0}
 .gz-zb{border:none;background:#F0F1EC;color:#4b5563;border-radius:99px;padding:6px 12px;font-size:.76rem;font-weight:700;cursor:pointer}
 .gz-zb.on{background:#1C2018;color:#fff}
 .gz-zr{margin:0 0 12px}
-.gz-mo{margin:18px 0 20px;text-align:center}
-.gz-mo .dl-eb{text-align:center}
-.gz-mo-r{display:flex;gap:26px;margin-top:12px;justify-content:center}
-.gz-mo-b{border:none;background:none;color:#8A8F86;padding:0;font-size:.74rem;font-weight:500;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;font-family:inherit}
-.gz-mo-c{width:52px;height:52px;border-radius:50%;background:#F1F3EC;display:grid;place-items:center;color:#9aa08f;transition:background .15s,color .15s}
+.gz-mo{margin:20px 0 4px}
+.dl-gl{font-size:.66rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#6b7280;display:flex;align-items:center;gap:6px;margin-bottom:12px;height:16px}
+.gz-mo-r{display:flex;gap:12px}
+.gz-mo-b{border:none;background:none;color:#8A8F86;padding:0;font-size:.64rem;font-weight:500;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:inherit;min-width:46px}
+.gz-mo-c{width:42px;height:42px;border-radius:50%;background:#F1F3EC;display:grid;place-items:center;color:#9aa08f;transition:background .15s,color .15s}
 .gz-mo-c.on,.gz-mo-b.on .gz-mo-c{background:#B9E26B;color:#2B2F29}
 .gz-mo-b.on{color:#2B2F29}
-.gz-mo-e{border:none;background:none;margin-top:8px;padding:6px;color:#CDD0C8;cursor:pointer;display:inline-grid;place-items:center}
+.gz-mo-e{border:none;background:none;padding:2px;color:#CDD0C8;cursor:pointer;display:inline-grid;place-items:center}
 .gz-mo-e:hover{color:#9aa08f}
+.dl-duo{display:flex;flex-wrap:wrap;gap:6px 30px;align-items:flex-start;margin:20px 0 4px}
+.dl-duo .gz-mo{margin:0}
+.dl-duo .dl-minis{gap:12px;flex-wrap:nowrap}
+.dl-duo .dl-minis button{width:auto;min-width:46px}
+.dl-duo .dl-minis .s{width:42px;height:42px;border-radius:50%;background:#F1F3EC;box-shadow:none;margin:0 auto}
+.dl-duo .dl-minis .on .s{background:#B9E26B;box-shadow:none}
+.dl-duo .dl-minis b{font-size:.64rem;font-weight:500;color:#8A8F86;margin-top:6px}
+.dl-duo .dl-minis .on b{color:#2B2F29}
+.dl-hv{display:inline-flex;align-items:center;gap:3px;font-weight:500;letter-spacing:0;color:#A7ABA2;font-size:.66rem}
 .mom-ed{margin-bottom:16px}.mom-ed-r{display:flex;align-items:center;gap:12px}.mom-ed-r .modal-input{flex:1}
 .mom-ic{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .mom-ic button{width:34px;height:34px;border:none;border-radius:50%;background:#F1F3EC;color:#9aa08f;display:grid;place-items:center;cursor:pointer}
@@ -3235,8 +3244,8 @@ const MOM_ICONS = ['home','users','heart','sparkle','star','leaf','moon','bolt',
 function _momCfg(k){ const c = (_getMoments()._cfg) || {}; return { t: c[k+'_t'] || MOM_DEF[k][0], i: c[k+'_i'] || MOM_DEF[k][1] }; }
 function _gzMomentsHtml(){
   const d = activeLogDate || todayStr(), m = _getMoments()[d] || {};
-  return `<div class="gz-mo"><div class="dl-eb">Momentos</div><div class="gz-mo-r">${Object.keys(MOM_DEF).map(k=>{ const c = _momCfg(k);
-    return `<button type="button" class="gz-mo-b${m[k]?' on':''}" onclick="gzMoment('${k}')"><span class="gz-mo-c">${ico(c.i,22)}</span>${h(c.t)}</button>`; }).join('')}</div><button type="button" class="gz-mo-e" onclick="momEdit()" aria-label="Editar">${ico('pencil',13)}</button></div>`;
+  return `<div class="gz-mo dl-grp"><div class="dl-gl">Momentos<button type="button" class="gz-mo-e" onclick="momEdit()" aria-label="Editar">${ico('pencil',12)}</button></div><div class="gz-mo-r">${Object.keys(MOM_DEF).map(k=>{ const c = _momCfg(k);
+    return `<button type="button" class="gz-mo-b${m[k]?' on':''}" onclick="gzMoment('${k}')"><span class="gz-mo-c">${ico(c.i,22)}</span>${h(c.t)}</button>`; }).join('')}</div></div>`;
 }
 let _momDraft = null;
 function momEdit(){
@@ -4278,7 +4287,9 @@ function renderLogDiario() {
     <div class="dl-tools"><button type="button" class="dl-pl" onclick="dayMoveAll()">Pasar ${pend.length===1?'a':'todas a'} ${isPast?'hoy':'mañana'}</button>
     <button type="button" class="dl-pl" onclick="dayDropAll()">Regresar a la bandeja</button></div>` : '';
 
-  el.innerHTML = `<div class="dl">${headHtml}<div class="dl-wk">${dateCards}</div>${_gzMomentsHtml()}${habitsHtml}${dayHtml}${closeHtml}</div>`;
+  const habGrp = `<div class="dl-grp"><div class="dl-gl">Hábitos<button type="button" class="gz-mo-e" onclick="_habEdit=true;renderLogDiario()" aria-label="Editar">${ico('pencil',12)}</button></div>${habBody}</div>`;
+  const duoHtml = (habits.length && !_habEdit) ? `<div class="dl-duo">${habGrp}${_gzMomentsHtml()}</div>` : `${_gzMomentsHtml()}${habitsHtml}`;
+  el.innerHTML = `<div class="dl">${headHtml}<div class="dl-wk">${dateCards}</div>${duoHtml}${dayHtml}${closeHtml}</div>`;
   if (_dayPickOpen) _renderPickList();
 }
 
