@@ -3103,6 +3103,11 @@ let _habIcOpen=null,_habNewIc=null;
 function habIcOpen(id){ _habIcOpen = _habIcOpen===id ? null : id; renderLogDiario(); }
 function habSetIc(id,k){ if(id==='new'){ _habNewIc=k; } else { const hs=_getHabits(), x=hs.find(y=>y.id===id); if(x){ x.ic=k; _saveHabits(hs); } } _habIcOpen=null; renderLogDiario(); }
 function habRename(id,v){ v=(v||'').trim(); if(!v) return; const hs=_getHabits(), x=hs.find(y=>y.id===id); if(x && x.text!==v){ x.text=v; _saveHabits(hs); } }
+document.addEventListener('keydown', e => {
+  if (!_habEdit) return;
+  if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('.dl-he') && e.target.tagName === 'SELECT') { e.preventDefault(); const n = document.getElementById('hab-inp'); if (n && n.value.trim()) addHabit(); else habEnter(e.target); }
+  else if (e.key === 'Escape') { _habIcOpen = null; _habEdit = false; renderLogDiario(); }
+});
 function habEnter(inp){ inp.blur(); _habIcOpen=null; _habEdit=false; renderLogDiario(); }
 function removeHabit(id){_saveHabits(_getHabits().filter(h=>h.id!==id));renderLogDiario();}
 // ---------- Hábitos que crecen: semilla → brote → planta → flor ----------
