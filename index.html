@@ -2256,7 +2256,14 @@ let _fbProj = localStorage.getItem('mf_fb_proj') || (_fbOff ? '' : FB_DEFAULT.pr
 // ============================================================
 // STORAGE
 // ============================================================
+let _dsnap = null;
+function _dateTrack() {
+  const t = todayStr();
+  if (_dsnap) items.forEach(i => { const o = _dsnap[i.id]; if (o && o !== (i.date||'') && o <= t && !i.done) { i.movedFrom = o; i.movedAt = t; } });
+  _dsnap = {}; items.forEach(i => { _dsnap[i.id] = i.date || ''; });
+}
 function save() {
+  _dateTrack();
   const d = { items, goals, cats, nextId, nextCatId, seeds };
   try { localStorage.setItem('mf_v2', JSON.stringify(d)); } catch(e){}
   if (_db) _queuePush();
@@ -2826,6 +2833,7 @@ async function pullFirebase() {
     if (d.moments) localStorage.setItem('mf_moments', JSON.stringify(d.moments));
     if (d.rest) localStorage.setItem('mf_rest', JSON.stringify(d.rest));
     _db = true;
+    _dsnap = null;
     save();
     try { localStorage.setItem('mf_fb_merged','1'); } catch(e) {}
   }
@@ -2870,6 +2878,7 @@ function _merge3(base, loc, rem) {
            seeds:[...new Set([...loc.seeds, ...rem.seeds])], habits:list(base.habits, loc.habits, rem.habits), hlog:hl, journal:list(base.journal||[], loc.journal||[], rem.journal||[]), moments:mo, rest:rest||null };
 }
 function _applySnap(m) {
+  _dsnap = null;
   items = m.items; goals = m.goals; cats = m.cats; nextId = m.nextId; nextCatId = m.nextCatId; seeds = m.seeds;
   try {
     localStorage.setItem('mf_v2', JSON.stringify({ items, goals, cats, nextId, nextCatId, seeds }));
@@ -3670,7 +3679,7 @@ function arNext(){
 
 // ---- candidatos
 const _arToday = i => (_ar.comp && _ar.comp[i.id]!==undefined) ? !!_ar.comp[i.id] : i.date===todayStr();
-function _arComps(){ const t = todayStr(); return items.filter(i=>_live(i) && i.cat_key==='compromisos').sort((a,b)=>((b.date===t)-(a.date===t)) || String(a.date||'9').localeCompare(String(b.date||'9'))).slice(0,9); }
+function _arComps(){ const t = todayStr(); return items.filter(i=>_live(i) && (i.cat_key==='compromisos' || (i.delegado||'').trim() || (i.con||'').trim())).sort((a,b)=>((b.date===t)-(a.date===t)) || String(a.date||'9').localeCompare(String(b.date||'9'))).slice(0,9); }
 function _arCoverTasks(){
   const out = [];
   [['ref','Refugio'],['ala','Álamos']].forEach(([k,n])=>{
@@ -3683,9 +3692,19 @@ function _arCoverTasks(){
 function _arProjects(){ return items.filter(i=>_live(i) && i.cat_key==='proyectos'); }
 function _arProjSubs(id){ const t = items.find(i=>i.id===id); return t ? (t.subtasks||[]).map((x,k)=>({...x, _k:k})).filter(x=>!x.done) : []; }
 function _arFrogTasks(){
-  const today = todayStr();
-  const pool = items.filter(i=>_live(i) && (_arToday(i) || (i.date && i.date<today && (_ar.late[i.id]||{}).to==='hoy') || i.urgent===true));
-  return pool.sort((a,b)=>((a.date&&a.date<today)?0:1)-((b.date&&b.date<today)?0:1)).slice(0,6);
+  const today = todayStr(), yest = _arAdd(today,-1);
+  const why = i => {
+    if ((i.date && i.date < today) || (i.deadline && i.deadline < today)) return 'vencida';
+    if (i.movedAt && i.movedAt >= yest && i.movedFrom && i.movedFrom <= today) return i.date ? 'la cambiaste de día' : 'la mandaste a bandeja';
+    if (i.urgent === true && i.important === true) return 'urgente e importante';
+    if (i.urgent === true) return 'urgente';
+    if (i.important === true) return 'importante';
+    return '';
+  };
+  const rk = { 'vencida':0, 'la cambiaste de día':1, 'la mandaste a bandeja':1, 'urgente e importante':2, 'urgente':3, 'importante':4 };
+  return items.filter(i=>_live(i)).map(i=>({ i, w:why(i) })).filter(x=>x.w)
+    .sort((a,b)=>(rk[a.w]-rk[b.w]) || String(a.i.date||'9').localeCompare(String(b.i.date||'9')))
+    .slice(0,10).map(x=>Object.assign({}, x.i, { _why:x.w }));
 }
 function _arPrio(){
   if (_ar.prio) return _ar.prio.filter(x=>x && (x.id ? items.some(i=>i.id===x.id && _live(i)) : true));
@@ -3847,14 +3866,14 @@ function _arBodyHtml(S){
       return `<button type="button" class="${on?'on':''}" onclick="arHab(${hb.id})"><div class="s"><span class="ck">${_arCk}</span>${_arSvg(AR_HIC[_arHKind(hb.text)], on?'#1C2018':'#9aa08f', 34)}</div><b>${h(_arHShort(hb))}</b></button>`; }).join('')}</div>`
       : '<div class="ar-empty">Aún no tienes hábitos. Agrégalos en el Log diario.</div>';
   } else if (S===2) {
-    const gs = _arGoals().map(g=>({ k:'g', id:g.id, t:g.title })), ps = _arProjects().map(t=>({ k:'t', id:t.id, t:t.text }));
+    const gs = [], ps = _arProjects().map(t=>({ k:'t', id:t.id, t:t.text }));
     const L = gs.concat(ps);
     b = L.length ? `<div class="ar-g3">${L.map(m=>{ const on = m.k==='g' ? _ar.exGoal===m.id : _ar.exTask===m.id;
       return _arT({ on, click:`arProj('${m.k}',${m.id})`, html:`<span>${_arSvg(AR_PIC[_arPIcon(m.t)], on?'#1C2018':'#9aa08f')}</span><span>${h(m.t)}</span>` }); }).join('')}</div>`
-      : '<div class="ar-empty">Aún no tienes proyectos ni metas activas.</div>';
+      : '<div class="ar-empty">Aún no tienes tareas de tipo proyecto.</div>';
   } else if (S===3) { const ft = _arFrogTasks();
-    b = ft.length ? `<div class="ar-g2">${ft.map(t=>_arT({ on:_ar.frog===t.id, click:`arFrog(${t.id})`, html:`<span>${h(t.text)}</span><small>${t.date && t.date<today ? 'pendiente' : 'de hoy'}</small>` })).join('')}</div>`
-      : '<div class="ar-empty">No tienes tareas para hoy todavía.</div>';
+    b = ft.length ? `<div class="ar-g2">${ft.map(t=>_arT({ on:_ar.frog===t.id, click:`arFrog(${t.id})`, html:`<span>${h(t.text)}</span><small>${h(t._why)}</small>` })).join('')}</div>`
+      : '<div class="ar-empty">Nada vencido ni urgente. Buen comienzo.</div>';
   } else if (S===4) {
     const nLate = _ar.lateIds.length, tg = i => i.time ? i.time : (_arToday(i) ? 'hoy' : (i.date ? fmtDate(i.date) : 'sin fecha'));
     b = `<div class="ar-g2">${_arComps().map(i=>_arT({ on:_arToday(i), click:`arComp(${i.id})`, html:`<span>${h(i.text)}</span><small>${h(tg(i))}${i.con?' · '+h(i.con):''}</small>` })).join('')}
