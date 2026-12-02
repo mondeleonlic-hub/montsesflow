@@ -897,6 +897,7 @@ body.ar-open{overflow:hidden}
 .dl-row{display:flex;gap:10px;align-items:flex-start;padding:2px 0 16px;position:relative;border:0;transition:transform .15s ease}
 .dl-row.dy-dragging{background:#fff;border-radius:16px}
 .dl-row.drop-before{box-shadow:0 -2px 0 0 var(--accent)}.dl-row.drop-after{box-shadow:0 2px 0 0 var(--accent)}
+.dl-pushed{color:#9aa08f}
 .dl-h em{display:block;font-style:normal;color:#A7ABA2;font-size:.7rem;margin-top:1px}
 .dl-h{width:42px;flex:none;font-size:.76rem;font-weight:400;color:#6b7280;padding-top:3px}
 .dl-rail{position:relative;width:9px;flex:none;align-self:stretch}
@@ -4094,6 +4095,19 @@ function renderDash() {
 let _dayPickOpen = false, _habEdit = false;
 const DAY_GOAL = 5;
 
+let _dayShift = {};
+function _mins(t){ const [a,b] = String(t).split(':').map(Number); return a*60+(b||0); }
+function _hhmm(m){ return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); }
+// Si una tarea con duración ocupa el rato de otras, esas se recorren (solo visual; la hora real no cambia)
+function _calcShift(list){
+  const out = {}; let cur = 0;
+  list.filter(i=>i.time).sort((a,b)=>_mins(a.time)-_mins(b.time)).forEach(i=>{
+    let st = _mins(i.time), en = i.timeEnd ? _mins(i.timeEnd) : null;
+    if (st < cur) { const d = cur - st; st = cur; if (en != null) en += d; out[i.id] = { t:_hhmm(st), e: en!=null ? _hhmm(en) : '' }; }
+    if (en != null && en > cur) cur = en;
+  });
+  return out;
+}
 function _dayRow(i, D, nowId) {
   const today = todayStr(), cat = getCat(i.cat), subs = i.subtasks||[], col = (cat && cat.color) || '#9ca3af';
   const late = !i.done && i.date && i.date < today, isNow = nowId === i.id && !i.done;
@@ -4101,7 +4115,7 @@ function _dayRow(i, D, nowId) {
   const sm = [h(cat.name), (i.time && i.timeEnd) ? _durTxt(i.time, i.timeEnd) : '', subs.length ? `${subs.filter(s=>s.done).length}/${subs.length}` : '', i.recur ? 'repite' : '', late ? `<b style="color:#C4003C;font-weight:400">vencida ${fmtDate(i.date)}</b>` : ''].filter(Boolean).join(' · ');
   const jamOn = window._jam && window._jam.id === i.id;
   return `<div class="dy-task dl-row${i.done?' done':''}${isNow?' now':''}${_sel.has(i.id)?' sel':''}" id="dl-${i.id}" draggable="true" data-id="${i.id}" ondragstart="dragStart(event,${i.id})" ondragend="dragEnd(event)"${i.done?'':` ondragover="dayRowOver(event)" ondragleave="dayRowLeave(event)" ondrop="dayReorder(event,${i.id},'${D}')"`}>
-    <span class="dl-h">${i.time ? h(i.time) : ''}${i.time && i.timeEnd ? `<em>${h(i.timeEnd)}</em>` : ''}</span>
+    <span class="dl-h">${(()=>{ const sh = _dayShift[i.id]; if (!i.time) return ''; const t = sh ? sh.t : i.time, e = sh ? sh.e : i.timeEnd; return `<span${sh?` class="dl-pushed" title="Hora original ${h(i.time)}"`:''}>${h(t)}</span>${e ? `<em>${h(e)}</em>` : ''}`; })()}</span>
     <span class="dl-rail"><i style="background:${col}"></i></span>
     <div class="dl-card">
       <div class="dy-text dl-tx" onclick="taskClick(event,${i.id})">${h(i.text)}</div>
@@ -4242,6 +4256,7 @@ function renderLogDiario() {
   const habitsHtml = `<div class="dl-sec"><span>Hábitos</span><span class="r">${habits.length?`Cosecha de ${harvest.month} · ${harvest.total}`:''}${habits.length?` <button type="button" class="dl-lk" onclick="_habEdit=!_habEdit;renderLogDiario()">${_habEdit?'Listo':'Editar'}</button>`:''}</span></div>${habBody}`;
 
   // Tu día
+  _dayShift = _calcShift(pend);
   const dayHtml = `<div class="dl-sec"><span>${isToday?'Tu día':'El día'}</span><span class="r">${dn.length} de ${total}</span></div>
     <div class="dl-tm" ondragover="event.preventDefault()" ondrop="dropOnDay(event,'${D}')">
       ${pend.map(i=>_dayRow(i,D,nowId)).join('') || '<div class="dl-sm" style="padding:6px 0 14px">Día libre. Trae algo de la bandeja.</div>'}
