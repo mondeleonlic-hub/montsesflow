@@ -898,6 +898,12 @@ body.ar-open{overflow:hidden}
 .dl-row.dy-dragging{background:#fff;border-radius:16px}
 .dl-row.drop-before{box-shadow:0 -2px 0 0 var(--accent)}.dl-row.drop-after{box-shadow:0 2px 0 0 var(--accent)}
 .dl-pushed{color:#9aa08f}
+.un-t{font-size:.95rem;color:#2B2F29;margin:0 0 14px}
+.un-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;border:none;border-radius:18px;background:#F1F3EC;padding:14px 16px;margin-bottom:10px;font-family:inherit;cursor:pointer;text-align:left}
+.un-b b{font-size:.95rem;color:#2B2F29;font-weight:600}
+.un-b span{font-size:.76rem;color:#8A8F86}
+.un-b:hover{background:#B9E26B}
+.un-l{border:none;background:none;width:100%;padding:8px;font-family:inherit;font-size:.8rem;color:#A7ABA2;cursor:pointer}
 .dl-nowline{display:flex;align-items:center;gap:10px;height:22px;margin:2px 0;padding-left:0}
 .dl-nowline span{width:52px;font-size:.7rem;font-weight:700;color:#4d7c0f;letter-spacing:.02em}
 .dl-nowline i{flex:1;height:2px;border-radius:2px;background:#B9E26B;position:relative}
@@ -1461,6 +1467,7 @@ body.jardin-full .content-area{padding:0}
           <select class="modal-select" id="add-recur" onchange="rcToggle('add')">
             <option value="">&nbsp;</option>
             <option value="daily">Diario</option>
+            <option value="untildone">Diario hasta terminar</option>
             <option value="weekly">Semanal</option>
             <option value="biweekly">Cada 2 semanas</option>
             <option value="monthly">Mensual</option>
@@ -1577,6 +1584,7 @@ body.jardin-full .content-area{padding:0}
           <select class="modal-select" id="edit-recur" onchange="rcToggle('edit')">
             <option value="">&nbsp;</option>
             <option value="daily">Diario</option>
+            <option value="untildone">Diario hasta terminar</option>
             <option value="weekly">Semanal</option>
             <option value="biweekly">Cada 2 semanas</option>
             <option value="monthly">Mensual</option>
@@ -2472,7 +2480,7 @@ function _recurNext(ds, recur, rc) {
     } else d.setDate(d.getDate()+7*n);
     return _ymd(d);
   }
-  if (recur==='daily') d.setDate(d.getDate()+1);
+  if (recur==='daily' || recur==='untildone') d.setDate(d.getDate()+1);
   else if (recur==='biweekly') d.setDate(d.getDate()+14);
   else if (recur==='monthly') d.setMonth(d.getMonth()+1);
   else d.setDate(d.getDate()+7);
@@ -2526,7 +2534,7 @@ function _spawnNextRecurring(item) {
   copy.done = false; copy.doneDate = null; copy.archived = false;
   delete copy.nextId; delete copy.legacyId; delete copy.seed; delete copy.slot; delete copy.focus;
   copy.created = new Date().toISOString();
-  (copy.subtasks||[]).forEach(s => s.done = false);
+  if (item.recur !== 'untildone') (copy.subtasks||[]).forEach(s => s.done = false);
   copy.date = _itemDay(item) || today; if (copy.scheduledDate) copy.scheduledDate = copy.date;
   _moveItemTo(copy, nd, true);
   items.push(copy);
@@ -5208,6 +5216,7 @@ function saveEdit() {
   item.important = document.getElementById('edit-chip-i').classList.contains('active-i') ? true : document.getElementById('edit-chip-ni').classList.contains('active-no') ? false : null;
   item.urgent = document.getElementById('edit-chip-u').classList.contains('active-u') ? true : document.getElementById('edit-chip-nu').classList.contains('active-no') ? false : null;
   item.note = document.getElementById('edit-note').value.trim();
+  const _wasAll = _untilAll(item);
   item.subtasks = (window._editSubs||[]).map(s=>({...s}));
   // If setting focus, clear focus on all other items first
   if (document.getElementById('edit-focus').checked) items.forEach(i=>{ if(i.id!==item.id) i.focus=false; });
@@ -5216,6 +5225,7 @@ function saveEdit() {
   closeModal('edit-modal');
   renderCurrent();
   showToast('Guardado ✓');
+  if (!_wasAll) _untilCheck(item);
 }
 
 function deleteItem() {
@@ -5318,6 +5328,47 @@ function toggleSubtask(itemId, subIdx) {
   item.subtasks[subIdx].done = !item.subtasks[subIdx].done;
   save();
   renderCurrent();
+  _untilCheck(item);
+}
+// "Diario hasta terminar": al completar todos los puntos pregunta si se cierra o se convierte en otra
+function _untilAll(item) { const s = item.subtasks||[]; return s.length > 0 && s.every(x=>x.done); }
+function _untilCheck(item) { if (item && item.recur==='untildone' && !item.done && !item.archived && _untilAll(item)) _untilAsk(item.id); }
+function _untilModal() {
+  let o = document.getElementById('until-modal');
+  if (!o) { o = document.createElement('div'); o.className = 'modal-overlay'; o.id = 'until-modal'; document.body.appendChild(o); }
+  return o;
+}
+function _untilAsk(id) {
+  const it = items.find(i=>i.id===id); if (!it) return;
+  _untilModal().innerHTML = `<div class="modal-box" style="max-width:380px"><div class="modal-header"><div class="modal-title">Terminaste los puntos</div><button class="modal-close" onclick="closeModal('until-modal')">${ico('plus',18,'style="transform:rotate(45deg)"')}</button></div>
+    <div class="modal-body"><div class="un-t">${h(it.text)}</div>
+    <button type="button" class="un-b" onclick="untilClose(${id})"><b>Cerrar tarea</b><span>Ya no se repite mañana</span></button>
+    <button type="button" class="un-b" onclick="untilNew(${id})"><b>Convertirla en otra</b><span>Sigue como tarea nueva</span></button>
+    <button type="button" class="un-l" onclick="closeModal('until-modal')">Todavía no</button></div></div>`;
+  openModal('until-modal');
+}
+function _untilFinish(it) { it.done = true; it.doneDate = todayStr(); it.recur = ''; delete it.nextId; }
+function untilClose(id) {
+  const it = items.find(i=>i.id===id); if (!it) return;
+  _untilFinish(it); save(); closeModal('until-modal'); renderCurrent(); showToast('Tarea cerrada, ya no se repite');
+}
+function untilNew(id) {
+  const it = items.find(i=>i.id===id); if (!it) return;
+  _untilModal().innerHTML = `<div class="modal-box" style="max-width:380px"><div class="modal-header"><div class="modal-title">Tarea nueva</div><button class="modal-close" onclick="closeModal('until-modal')">${ico('plus',18,'style="transform:rotate(45deg)"')}</button></div>
+    <div class="modal-body"><input class="modal-input" id="un-name" value="${h(it.text)}" onkeydown="if(event.key==='Enter')document.getElementById('un-subs').focus()"/>
+    <textarea class="modal-input" id="un-subs" rows="5" placeholder="Puntos nuevos, uno por línea" style="margin-top:12px;resize:none"></textarea>
+    <div class="modal-footer" style="margin-top:14px"><button class="modal-btn primary" onclick="untilNewSave(${id})">Crear</button></div></div></div>`;
+  setTimeout(()=>{ const n = document.getElementById('un-name'); if (n) { n.focus(); n.select(); } }, 60);
+}
+function untilNewSave(id) {
+  const it = items.find(i=>i.id===id); if (!it) return;
+  const name = (document.getElementById('un-name').value||'').trim(); if (!name) return;
+  const lines = (document.getElementById('un-subs').value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const nw = JSON.parse(JSON.stringify(it));
+  ['doneDate','nextId','legacyId','seed','slot','focus','scheduledDate','deadline'].forEach(k=>delete nw[k]);
+  Object.assign(nw, { id: nextId++, text: name, done:false, archived:false, time:'', timeEnd:'', date: todayStr(), created: new Date().toISOString(), recur:'untildone',
+    subtasks: lines.map((t,k)=>({id: Date.now()+k+Math.random(), text:t, done:false})) });
+  _untilFinish(it); items.push(nw); save(); closeModal('until-modal'); renderCurrent(); showToast('Listo, ahora sigue «' + name + '»');
 }
 
 // ---- Drag & Drop ----
@@ -5560,6 +5611,7 @@ function toggleFocus(id) {
 function toggleDone(id) {
   const item = items.find(i=>i.id===id);
   if (!item) return;
+  if (item.recur==='untildone' && !item.done && _untilAll(item)) { _untilAsk(id); return; }
   item.done = !item.done;
   item.doneDate = item.done ? todayStr() : null;
   if (item.recur) {
