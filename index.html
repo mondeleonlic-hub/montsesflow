@@ -3401,6 +3401,12 @@ async function _pushRun(){
   } catch(e) {} finally { _pushBusy = false; }
 }
 document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState === 'visible') pushResync(); });
+// Si la app se queda abierta y cambia el día, el Log salta solo al día de hoy
+let _rollDay = todayStr();
+function _dayRoll(){ const t = todayStr(); if (t === _rollDay) return; const old = _rollDay; _rollDay = t; if (!activeLogDate || activeLogDate === old) activeLogDate = t; renderCurrent(); }
+document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState === 'visible') _dayRoll(); });
+window.addEventListener('focus', _dayRoll);
+setInterval(_dayRoll, 60000);
 setTimeout(()=>pushResync(true), 6000);
 
 // ---- menú lateral contraíble
