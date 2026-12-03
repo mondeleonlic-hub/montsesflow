@@ -898,6 +898,11 @@ body.ar-open{overflow:hidden}
 .dl-row.dy-dragging{background:#fff;border-radius:16px}
 .dl-row.drop-before{box-shadow:0 -2px 0 0 var(--accent)}.dl-row.drop-after{box-shadow:0 2px 0 0 var(--accent)}
 .dl-pushed{color:#9aa08f}
+.bq-late{margin:6px 0 20px}
+.bq-late-h{display:flex;align-items:center;gap:8px;border:none;background:none;padding:0 0 10px;font-family:inherit;font-size:.66rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#C4003C;cursor:pointer}
+.bq-late-h b{font-weight:700;color:#6b7280;letter-spacing:0}
+.bq-late-h i{display:inline-grid;color:#A7ABA2;transition:transform .15s}
+.bq-late-h i.open{transform:rotate(90deg)}
 .hb-ic{width:40px;height:40px;border:none;border-radius:50%;background:#F1F3EC;color:#9aa08f;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
 .hb-nm{flex:1;min-width:0;border:none;background:none;font:inherit;font-size:.9rem;font-weight:300;color:#2B2F29;padding:6px 0;outline:none}
 .hb-nm::placeholder{color:#A7ABA2}
@@ -4421,6 +4426,8 @@ function _bqPass(i) {
 }
 function bqToggle(k) { _bqF[k] = !_bqF[k]; if (k==='nodate' && _bqF.nodate) _bqF.late = false; if (k==='late' && _bqF.late) _bqF.nodate = false; _bqSave(); renderBandeja(); }
 function bqSetCat(v) { _bqF.cat = v; _bqSave(); renderBandeja(); }
+let _bqLateOpen = (()=>{ try { return localStorage.getItem('mf_bq_late') !== '0'; } catch(e) { return true; } })();
+function bqLateToggle() { _bqLateOpen = !_bqLateOpen; try { localStorage.setItem('mf_bq_late', _bqLateOpen ? '1' : '0'); } catch(e) {} _renderBq(); }
 function bqSetSort(v) { _bqF.sort = v; _bqSave(); _renderBq(); }
 function _bqTime(i) { return Date.parse(i.created||'') || 0; }
 function _bqSort(a, b) {
@@ -4436,7 +4443,7 @@ function renderBandeja() {
   const catCounts = {}; live.forEach(i=>{ catCounts[i.cat] = (catCounts[i.cat]||0)+1; });
   const catOpts = cats.filter(c=>catCounts[c.id]).map(c=>`<option value="${c.id}"${String(_bqF.cat)===String(c.id)?' selected':''}>${h(c.name)} (${catCounts[c.id]})</option>`).join('');
   const chip = (k,lbl,icn) => `<button class="bq-f${_bqF[k]?' on':''}" onclick="bqToggle('${k}')">${icn?ico(icn,14):''}${lbl}</button>`;
-  el.innerHTML = `<div class="dl-hd"><div class="dl-eb">${live.length} pendientes</div><div class="dl-h1">Bandeja</div></div><div class="bq-tabs" id="bq-tabs"></div>
+  el.innerHTML = `<div class="dl-hd"><div class="dl-eb">${live.length} pendientes</div><div class="dl-h1">Bandeja</div></div><div id="bq-late"></div><div class="bq-tabs" id="bq-tabs"></div>
     <div class="bq-filters">
       <div class="bq-search">${ico('search',15)}<input id="bq-q" type="search" placeholder="Buscar tarea…" value="${h(_bqF.q)}" oninput="_bqF.q=this.value;_renderBq()"/></div>
       <select class="bq-sel" onchange="bqSetCat(this.value)" aria-label="Categoría"><option value="">Todas las categorías</option>${catOpts}</select>
@@ -4454,14 +4461,20 @@ function renderBandeja() {
 function _renderBq() {
   const tabsEl = document.getElementById('bq-tabs'), listEl = document.getElementById('bq-list'), countEl = document.getElementById('bq-count');
   if (!tabsEl || !listEl) return;
+  const today = todayStr(), lateOn = !_bqF.late && !_bqF.nodate;
+  const isLate = i => i.date && i.date < today;
+  const lateList = lateOn ? items.filter(i=>_live(i) && isLate(i) && _bqPass(i)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.priority||3)-(b.priority||3)) : [];
+  const inTab = i => !(lateOn && isLate(i));
   tabsEl.innerHTML = BQ_TABS.map(([k,ic,lb])=>{
-    const n = items.filter(i=>_live(i) && _bqMatch(i,k) && _bqPass(i)).length;
+    const n = items.filter(i=>_live(i) && inTab(i) && _bqMatch(i,k) && _bqPass(i)).length;
     return `<button class="bq-tab${k===_bandejaTab?' active':''}" onclick="setBandejaTab('${k}')"
       ondragover="event.preventDefault();this.classList.add('drop-zone-active')" ondragleave="this.classList.remove('drop-zone-active')"
       ondrop="this.classList.remove('drop-zone-active');dropOnPanel(event,'${k}')">${lb} <b>${n}</b></button>`;
   }).join('');
-  const list = items.filter(i=>_live(i) && _bqMatch(i,_bandejaTab) && _bqPass(i)).sort(_bqSort);
-  const total = items.filter(i=>_live(i) && _bqMatch(i,_bandejaTab)).length;
+  const list = items.filter(i=>_live(i) && inTab(i) && _bqMatch(i,_bandejaTab) && _bqPass(i)).sort(_bqSort);
+  const total = items.filter(i=>_live(i) && inTab(i) && _bqMatch(i,_bandejaTab)).length;
+  const lateEl = document.getElementById('bq-late');
+  if (lateEl) lateEl.innerHTML = lateList.length ? `<div class="bq-late"><button type="button" class="bq-late-h" onclick="bqLateToggle()"><span>Vencidas</span><b>${lateList.length}</b><i class="${_bqLateOpen?'open':''}">${ico('next',12)}</i></button>${_bqLateOpen ? lateList.map(i=>taskCard(i)).join('') : ''}</div>` : '';
   countEl.textContent = _bqActive() ? `${list.length} de ${total} pendientes` : `${list.length} pendiente${_s(list.length)}`;
   listEl.innerHTML = list.length ? list.map(i=>taskCard(i)).join('')
     : `<div class="empty-state"><p>${_bqActive()?'Nada coincide con estos filtros.':'Sin tareas pendientes aquí'}</p></div>`;
