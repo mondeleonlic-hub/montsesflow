@@ -4312,7 +4312,7 @@ function renderLogDiario() {
       ${dn.length ? `<div class="dl-sub">Hechas</div>` + dn.map(i=>_dayRow(i,D,nowId)).join('') : ''}
     </div>
     <div class="dl-tools">
-      <button type="button" class="dl-pl${_dayPickOpen?' on':''}" onclick="toggleDayPick()">${_dayPickOpen?'Cerrar bandeja':'Traer de la bandeja'}</button>
+      <button type="button" class="dl-pl${_dayPickOpen?' on':''}" onclick="toggleDayPick()">${_dayPickOpen?'Cerrar':'Bandeja'}</button>
       <button type="button" class="dl-pl" onclick="openAddModalWithDate('${D}')">+ New task</button>
       ${_clip.length?`<button type="button" class="dl-pl" onclick="pasteTo('${D}')">Pegar ${_clip.length} aquí</button>`:''}
     </div>
