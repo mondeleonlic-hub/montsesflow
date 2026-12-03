@@ -898,6 +898,11 @@ body.ar-open{overflow:hidden}
 .dl-row.dy-dragging{background:#fff;border-radius:16px}
 .dl-row.drop-before{box-shadow:0 -2px 0 0 var(--accent)}.dl-row.drop-after{box-shadow:0 2px 0 0 var(--accent)}
 .dl-pushed{color:#9aa08f}
+.dl-nowline{display:flex;align-items:center;gap:10px;height:22px;margin:2px 0;padding-left:0}
+.dl-nowline span{width:52px;font-size:.7rem;font-weight:700;color:#4d7c0f;letter-spacing:.02em}
+.dl-nowline i{flex:1;height:2px;border-radius:2px;background:#B9E26B;position:relative}
+.dl-nowline i::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#B9E26B}
+.dl-nowline.over i{height:4px;background:#8CC63F}
 .bq-late{margin:6px 0 20px}
 .bq-late-h{display:flex;align-items:center;gap:8px;border:none;background:none;padding:0 0 10px;font-family:inherit;font-size:.66rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#C4003C;cursor:pointer}
 .bq-late-h b{font-weight:700;color:#6b7280;letter-spacing:0}
@@ -4228,11 +4233,36 @@ function _placeAt(t, cur, idx, D) {
   else if (prev && prev.time) t.time = hh(mm(prev.time)+30);
   else if (next && next.time) t.time = hh(mm(next.time)-30);
   else t.time = '';
+  if (D === todayStr() && t.time) {
+    const n = new Date(), nowM = n.getHours()*60+n.getMinutes(), nowR = Math.ceil((nowM+1)/5)*5;
+    const lineIdx = cur.filter(x=>x!==t.id).filter(x=>{ const o = get(x); return o && o.time && mm(o.time) < nowM; }).length;
+    if (idx >= lineIdx && mm(t.time) < nowM) { t.time = _hhmm(nowR); if (next && next.time && mm(next.time) < nowR) t.time = next.time; }
+  }
   { const e = t.time ? mm(t.time)+dur : 0; t.timeEnd = (t.time && dur > 0 && e < 24*60) ? String(Math.floor(e/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0') : ''; }
   const en = _dayEntry(D); en.ord = cur; _putEntry(en);
   save(); renderCurrent();
   if (t.time !== old) showToast(t.time ? 'Quedó a las ' + t.time : 'Quedó sin hora');
 }
+// Soltar una tarea sobre la línea de "ahora": queda a esta hora (en los próximos 5 min)
+function dropAtNow(e) {
+  e.preventDefault(); e.stopPropagation();
+  document.querySelectorAll('.dl-nowline.over').forEach(x=>x.classList.remove('over'));
+  const t = items.find(i=>i.id===_dragId); _dragId = null;
+  if (!t || t.done) return;
+  const n = new Date(), nowR = Math.ceil((n.getHours()*60+n.getMinutes()+1)/5)*5;
+  const dur = (t.time && t.timeEnd) ? _mins(t.timeEnd)-_mins(t.time) : 0;
+  t.date = todayStr(); t.time = _hhmm(Math.min(nowR, 23*60+55));
+  t.timeEnd = dur > 0 && nowR+dur < 24*60 ? _hhmm(nowR+dur) : '';
+  save(); renderCurrent(); showToast('Quedó a las ' + t.time);
+}
+// La hora de "ahora" se actualiza sola cada minuto (si no estás arrastrando o escribiendo)
+setInterval(()=>{
+  if (document.visibilityState !== 'visible') return;
+  const p = document.getElementById('panel-log');
+  if (!p || !p.classList.contains('active') || (activeLogDate && activeLogDate !== todayStr())) return;
+  if (document.querySelector('.dy-dragging,.dragging,.modal-overlay.open') || (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) return;
+  renderLogDiario();
+}, 60000);
 // Celular: arrastrar desde los puntitos
 function dyGrip(e, id, D){
   const row = e.target.closest('.dy-task'); if (!row) return;
@@ -4283,8 +4313,17 @@ function renderLogDiario() {
   const pend = _sortDayPend(dayAll.filter(i=>!i.done), D);
   const dn = dayAll.filter(i=>i.done);
   const total = pend.length + dn.length;
+  const _n = new Date(), nowM = _n.getHours()*60+_n.getMinutes();
+  const _tm = i => i.time ? _mins(i.time) : null;
+  const lineAt = isToday ? pend.findIndex(i=>{ const t = _tm(i); return t==null || t >= nowM; }) : -1;
   let nowId = null;
-  if (isToday) { const f = pend.find(i=>i.focus) || items.find(i=>i.focus && _live(i)) || pend[0]; if (f) nowId = f.id; }
+  if (isToday) {
+    const span = pend.find(i=>{ const t = _tm(i); return t!=null && i.timeEnd && t <= nowM && nowM < _mins(i.timeEnd); });
+    const f = pend.find(i=>i.focus) || items.find(i=>i.focus && _live(i)) || span || (lineAt>=0 ? pend[lineAt] : null);
+    if (f) nowId = f.id;
+  }
+  const nowLine = isToday && pend.length ? `<div class="dl-nowline" ondragover="event.preventDefault();event.stopPropagation();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropAtNow(event)"><span>${_hhmm(nowM)}</span><i></i></div>` : '';
+  const pendHtml = pend.length ? pend.map((i,k)=>(nowLine && k===(lineAt<0 ? pend.length : lineAt) ? nowLine : '') + _dayRow(i,D,nowId)).join('') + (nowLine && lineAt<0 ? nowLine : '') : '<div class="dl-sm" style="padding:6px 0 14px">Día libre. Trae algo de la bandeja.</div>';
 
   const dd = new Date(D+'T12:00:00'), wd = dd.toLocaleDateString('es-MX',{weekday:'long'}), mo = dd.toLocaleDateString('es-MX',{month:'long'});
   const headHtml = `<div class="dl-hd"><div class="dl-eb">${h(wd)} · ${dd.getDate()} ${h(mo)}</div><div class="dl-h1">${isToday?'Hoy':h(wd.charAt(0).toUpperCase()+wd.slice(1))}</div></div>`;
@@ -4308,7 +4347,7 @@ function renderLogDiario() {
   _dayShift = _calcShift(pend);
   const dayHtml = `<div class="dl-sec"><span>${isToday?'Tu día':'El día'}</span><span class="r">${dn.length} de ${total}</span></div>
     <div class="dl-tm" ondragover="event.preventDefault()" ondrop="dropOnDay(event,'${D}')">
-      ${pend.map(i=>_dayRow(i,D,nowId)).join('') || '<div class="dl-sm" style="padding:6px 0 14px">Día libre. Trae algo de la bandeja.</div>'}
+      ${pendHtml}
       ${dn.length ? `<div class="dl-sub">Hechas</div>` + dn.map(i=>_dayRow(i,D,nowId)).join('') : ''}
     </div>
     <div class="dl-tools">
