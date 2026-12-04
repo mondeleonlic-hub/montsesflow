@@ -4351,7 +4351,7 @@ function renderLogDiario() {
   const habitsHtml = `<div class="dl-sec"><span>Hábitos</span><span class="r">${habits.length?`Cosecha de ${harvest.month} · ${harvest.total}`:''}${habits.length?` <button type="button" class="dl-lk" onclick="_habEdit=!_habEdit;renderLogDiario()">${ico('pencil',13)}</button>`:''}</span></div>${habBody}`;
 
   // Tu día
-  _dayShift = _calcShift(pend);
+  _dayShift = {}; // cada tarea muestra la hora que tú le pusiste (el recorrido automático se quitó)
   const dayHtml = `<div class="dl-sec"><span>${isToday?'Tu día':'El día'}</span><span class="r">${dn.length} de ${total}</span></div>
     <div class="dl-tm" ondragover="event.preventDefault()" ondrop="dropOnDay(event,'${D}')">
       ${pendHtml}
