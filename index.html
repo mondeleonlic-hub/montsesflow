@@ -4181,9 +4181,8 @@ function _dayRow(i, D, nowId) {
     <div class="dl-card">
       <div class="dy-text dl-tx" onclick="taskClick(event,${i.id})">${h(i.text)}</div>
       <div class="dl-sm">${sm}</div>
-      ${isNow ? `<div class="dl-now"><span>Ahora toca</span>${jamOn ? '<span class="dl-jam on">JAM SESH</span>' : `<button type="button" class="dl-jam" onclick="openJamModal(${i.id})">JAM SESH</button>`}</div>` : ''}
+      ${isNow ? `<div class="dl-now"><span>Ahora toca</span>${jamOn ? '<span class="dl-jam on">JAM SESH</span>' : ''}</div>` : ''}
       ${!i.done ? `<div class="dl-acts">
-        <button class="dy-ic" title="JAM SESH" onclick="openJamModal(${i.id})">${ico('clock',16)}</button>
         <button class="dy-ic${i.focus?' on':''}" title="${i.focus?'Quitar de Ahora toca':'Fijar en Ahora toca'}" onclick="toggleFocus(${i.id})">${ico('pin',16)}</button>
         <button class="dy-ic" title="Pasar a ${nextLbl}" onclick="dayMove(${i.id})">${ico('next',16)}</button>
         <button class="dy-ic" title="Regresar a la bandeja" onclick="dayDrop(${i.id})">${ico('x',16)}</button></div>` : ''}
