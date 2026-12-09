@@ -648,6 +648,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .pz-dd{font-size:1.4rem;font-weight:900;color:var(--text);line-height:1.1}
 .pz-dc{font-size:.72rem;font-weight:700;color:var(--text2)}
 .pz-chip{font-size:.72rem;font-weight:600;border-radius:8px;padding:6px 8px;cursor:pointer;line-height:1.3;word-break:break-word;border:1px solid transparent}
+.pz-chip{display:flex;align-items:flex-start;gap:6px}
+.pz-ct{flex:1;min-width:0}
+.pz-ck{flex:none;width:18px;height:18px;margin:0;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px #d3d8ca;display:grid;place-items:center;cursor:pointer}
+.pz-ck:hover{box-shadow:inset 0 0 0 1.5px #9db36b}
+.pz-ck.on{box-shadow:inset 0 0 0 1.5px #34C759}
+.pz-ck svg{width:10px;height:10px}
 .pz-chip:hover{filter:brightness(.97)}
 .pz-chip.done{text-decoration:line-through;font-weight:700}
 .pz-more{font-size:.7rem;font-weight:700;color:var(--accent);cursor:pointer;padding:2px 4px}
@@ -2489,6 +2495,14 @@ function _recurNext(ds, recur, rc) {
 function _daysBetween(a, b) { return Math.round((new Date(b+'T12:00:00') - new Date(a+'T12:00:00'))/86400000); }
 function _itemDay(i) { return i.date || i.scheduledDate || ''; }
 function _weekStart() { const d = new Date(); d.setDate(d.getDate() - ((d.getDay()+6)%7)); return _ymd(d); }
+// Mover una repetitiva de día es solo "esta vez": la siguiente se cuenta desde su día original.
+// (Para cambiar el día de siempre, se edita la fecha desde la tarea.)
+function _anchorOnce(i, newDay) {
+  if (!i.recur) return;
+  const was = _itemDay(i);
+  if (!i.recurAnchor && was) i.recurAnchor = was;
+  if (i.recurAnchor === newDay) delete i.recurAnchor;
+}
 function _moveItemTo(i, newDay, keepTime) {
   const old = _itemDay(i);
   if (!keepTime && i.date !== newDay) { i.time = ''; i.timeEnd = ''; }
@@ -2515,7 +2529,7 @@ function cleanMissedRecurring() {
       if (idx === 0 && !hasCurrent) {
         let nd = _itemDay(i);
         while (nd < today) nd = _recurNext(nd, i.recur, i.rc);
-        _moveItemTo(i, nd, true);
+        _moveItemTo(i, nd, true); delete i.recurAnchor;
       } else {
         i.archived = true; i.archivedReason = 'repetitiva-no-hecha';
       }
@@ -2527,7 +2541,8 @@ function cleanMissedRecurring() {
 
 function _spawnNextRecurring(item) {
   const today = todayStr();
-  let nd = _recurNext(_itemDay(item) || today, item.recur, item.rc);
+  const base = item.recurAnchor || _itemDay(item) || today;
+  let nd = _recurNext(base, item.recur, item.rc);
   while (nd <= today) nd = _recurNext(nd, item.recur, item.rc);
   const copy = JSON.parse(JSON.stringify(item));
   copy.id = nextId++;
@@ -2535,7 +2550,8 @@ function _spawnNextRecurring(item) {
   delete copy.nextId; delete copy.legacyId; delete copy.seed; delete copy.slot; delete copy.focus;
   copy.created = new Date().toISOString();
   if (item.recur !== 'untildone') (copy.subtasks||[]).forEach(s => s.done = false);
-  copy.date = _itemDay(item) || today; if (copy.scheduledDate) copy.scheduledDate = copy.date;
+  delete copy.recurAnchor;
+  copy.date = base; if (copy.scheduledDate) copy.scheduledDate = copy.date;
   _moveItemTo(copy, nd, true);
   items.push(copy);
   item.nextId = copy.id;
@@ -3712,7 +3728,7 @@ function _chipHtml(i, ds) {
   const style = i.done
     ? `background:${col};color:${_onColor(col)}`
     : `background:${_mix(col,'#ffffff',.86)};border-color:${_mix(col,'#ffffff',.55)};color:${_mix(col,'#000000',.5)}`;
-  return `<div class="pz-chip${i.done?' done':''}${_sel.has(i.id)?' sel':''}" style="${style}" draggable="true" ondragstart="dragStart(event,${i.id})" ondragend="dragEnd(event)" onclick="taskClick(event,${i.id})" title="${h(i.text)} · ${h(c.name)}">${h(i.text)}</div>`;
+  return `<div class="pz-chip${i.done?' done':''}${_sel.has(i.id)?' sel':''}" style="${style}" draggable="true" ondragstart="dragStart(event,${i.id})" ondragend="dragEnd(event)" onclick="taskClick(event,${i.id})" title="${h(i.text)} · ${h(c.name)}"><span class="pz-ct">${h(i.text)}</span><button type="button" class="pz-ck${i.done?' on':''}" onclick="event.stopPropagation();toggleDone(${i.id})" aria-label="${i.done?'Marcar pendiente':'Marcar hecha'}" title="${i.done?'Marcar pendiente':'Marcar hecha'}">${i.done?_arCk:''}</button></div>`;
 }
 
 // ============================================================
@@ -4415,11 +4431,11 @@ function pickToDay(id) {
   showToast('Agregada al día ✓');
 }
 function _dayNext() { const t = todayStr(); return activeLogDate < t ? t : _addDays(activeLogDate, 1); }
-function dayMove(id) { const i = items.find(x=>x.id===id); if (!i) return; const t = _dayNext(); _moveItemTo(i, t); save(); renderCurrent(); showToast('Pasada a '+fmtDate(t)+' ✓'); }
+function dayMove(id) { const i = items.find(x=>x.id===id); if (!i) return; const t = _dayNext(); _anchorOnce(i, t); _moveItemTo(i, t); save(); renderCurrent(); showToast('Pasada a '+fmtDate(t)+' ✓'); }
 function _undate(i) { i.date = ''; if (i.scheduledDate) i.scheduledDate = ''; i.focus = false; }
 function dayDrop(id) { const i = items.find(x=>x.id===id); if (!i) return; _undate(i); save(); renderCurrent(); showToast('De regreso en la bandeja'); }
 function _dayPending() { return items.filter(i=>_live(i) && i.date===activeLogDate); }
-function dayMoveAll() { const t = _dayNext(), p = _dayPending(); p.forEach(i=>_moveItemTo(i,t)); save(); renderCurrent(); showToast(`${p.length} pasada${_s(p.length)} a ${fmtDate(t)} ✓`); }
+function dayMoveAll() { const t = _dayNext(), p = _dayPending(); p.forEach(i=>{ _anchorOnce(i,t); _moveItemTo(i,t); }); save(); renderCurrent(); showToast(`${p.length} pasada${_s(p.length)} a ${fmtDate(t)} ✓`); }
 function dayDropAll() { const p = _dayPending(); p.forEach(_undate); save(); renderCurrent(); showToast(`${p.length} de regreso en la bandeja`); }
 
 // ---------- PLANEAR LA SEMANA (vive dentro de Pulso) ----------
@@ -5206,7 +5222,7 @@ function saveEdit() {
   item.cat_key = document.getElementById('edit-tipo').value || item.cat_key || 'todo';
   { const _z = _gzRead('edit', item.cat); if (_z) item.zone = _z; else delete item.zone; }
   item.priority = Number(document.getElementById('edit-priority').value)||3;
-  item.date = document.getElementById('edit-date').value;
+  { const _nd = document.getElementById('edit-date').value; if (_nd !== item.date) delete item.recurAnchor; item.date = _nd; }
   item.time = document.getElementById('edit-time').value; item.timeEnd = _endOk('edit');
   item.deadline = document.getElementById('edit-deadline').value;
   item.notify = document.getElementById('edit-notify').value;
@@ -5406,6 +5422,7 @@ function dropOnDay(e, ds) {
   if (_dragId === null) return;
   const item = items.find(i=>i.id===_dragId);
   if (item && item.date !== ds) {
+    _anchorOnce(item, ds);
     item.date = ds;
     save(); renderCurrent();
     showToast('Fecha → '+fmtDate(ds)+' ✓');
@@ -5435,7 +5452,7 @@ function dropOnDaySlot(e, ds, slotKey) {
   const item = items.find(i=>i.id===_dragId);
   const slotLabels = {manana:'Mañana', tarde:'Tarde', noche:'Noche', '':'Sin momento'};
   if (item) {
-    if (ds) item.date = ds;
+    if (ds) { _anchorOnce(item, ds); item.date = ds; }
     item.slot = slotKey || null;
     save(); renderCurrent();
     showToast((slotLabels[slotKey||'']||'')+(ds?' · '+fmtDate(ds):''));
